@@ -1,0 +1,47 @@
+---
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import preview from '../../tools/skycanvas-preview/package.json';
+
+const filename = `skycanvas-preview-${preview.version}.tgz`;
+const download = `/downloads/${filename}`;
+const bytes = readFileSync(`public${download}`);
+const checksum = createHash('sha256').update(bytes).digest('hex');
+const install = [
+  `npm install --offline --ignore-scripts ./${filename}`,
+  'npm exec --offline -- skycanvas example show.json',
+  'npm exec --offline -- skycanvas render show.json preview.svg',
+].join('\n');
+---
+<Base title="Download Sky Canvas CLI Preview | BoxBox Drone"
+  description="Download the offline Sky Canvas command-line preview to create and view light-show artwork on your computer.">
+  <section class="section">
+    <div class="frame stack-lg">
+      <nav aria-label="Breadcrumb"><a href="/shows">Drone shows</a> / Sky Canvas</nav>
+      <h1>Sky Canvas CLI Preview</h1>
+      <p>Design a light show on your computer. Use the command line to make a sample, edit the colors and frames, and render an animated SVG you can open in your browser.</p>
+      <div><Button href={download} download={filename}>Download CLI preview</Button></div>
+      <p>Version {preview.version} · {Math.ceil(bytes.length / 1024)} KB · Requires Node.js 22.12 or later. No account or network connection needed after download.</p>
+      <p><strong>Artwork preview only.</strong> This is not the desktop app. It does not connect to aircraft, plan flight paths, or produce flight files.</p>
+    </div>
+  </section>
+  <section class="section section--rule" aria-labelledby="start">
+    <div class="frame stack-lg">
+      <h2 id="start">Run it from your terminal</h2>
+      <p>Put the download in a new folder and open a terminal there. Run:</p>
+      <pre><code>{install}</code></pre>
+      <p>Open <code>preview.svg</code> in a browser. To change the artwork, edit <code>show.json</code> and render to a new SVG filename.</p>
+      <details>
+        <summary>Download checksum (SHA-256)</summary>
+        <p class="checksum"><code>{checksum}</code></p>
+      </details>
+    </div>
+  </section>
+</Base>
+
+<style>
+  pre { padding: 1rem; overflow: auto; background: #151725; border-radius: 8px; max-width: 100%; }
+  .checksum { overflow-wrap: anywhere; margin-top: 0.75rem; }
+</style>

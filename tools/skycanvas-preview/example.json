@@ -1,0 +1,8 @@
+{
+  "frameMs": 1500,
+  "palette": { "x": "#A5B4FC", "o": "#FDE68A" },
+  "frames": [
+    ["..xxx..", ".x...x.", "x.x.x.x", "x.....x", "x.x.x.x", ".x.x.x.", "..xxx.."],
+    [".......", ".oo.oo.", "ooooooo", "ooooooo", ".ooooo.", "..ooo..", "...o..."]
+  ]
+}
