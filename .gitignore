@@ -7,3 +7,6 @@ playwright-report/
 .lighthouseci/
 .DS_Store
 *.log
+
+# Generated from tools/skycanvas-preview during builds
+/public/downloads/skycanvas-preview-*.tgz

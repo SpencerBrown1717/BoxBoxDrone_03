@@ -10,7 +10,11 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "playwright test",
-    "astro": "astro"
+    "astro": "astro",
+    "prebuild": "node scripts/pack-skycanvas.mjs",
+    "predev": "node scripts/pack-skycanvas.mjs",
+    "precheck": "node scripts/pack-skycanvas.mjs",
+    "test:skycanvas": "node scripts/pack-skycanvas.mjs && node --test tests/skycanvas-preview.test.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

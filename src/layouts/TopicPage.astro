@@ -71,6 +71,9 @@ const breadcrumbLd = {
       <p class="topic-lead">{hero.lead}</p>
       <div class="topic-actions">
         <Button href={hero.actions.primary.href} size="lg">{hero.actions.primary.label}</Button>
+        {topic.slug === 'shows' && (
+          <Button href="/sky-canvas" variant="secondary" size="lg">Get Sky Canvas CLI</Button>
+        )}
         {
           hero.actions.secondary && (
             <Button href={hero.actions.secondary.href} variant="secondary" size="lg">

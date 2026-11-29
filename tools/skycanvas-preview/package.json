@@ -1,0 +1,10 @@
+{
+  "name": "skycanvas-preview",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sky Canvas offline light-show artwork preview. No flight tooling.",
+  "type": "module",
+  "bin": { "skycanvas": "skycanvas.mjs" },
+  "engines": { "node": ">=22.12" },
+  "files": ["skycanvas.mjs", "example.json", "README.md"]
+}
