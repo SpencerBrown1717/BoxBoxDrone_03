@@ -1,0 +1,134 @@
+name: Sky Canvas Phase 1 installer verification
+
+on:
+  push:
+    branches:
+      - sky-canvas-phase1-installer-qa
+
+permissions: {}
+
+env:
+  SKYCANVAS_VERSION: '0.2.2'
+  RELEASE_URL: https://github.com/SpencerBrown1717/BoxBoxDrone_03/releases/download/sky-canvas-v0.2.2
+
+jobs:
+  windows:
+    name: Install and launch on Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 10
+    env:
+      EXPECTED_SHA256: f5c91f1809c7e7a81495962dab909b0fe0bffc3512d57991a6e543b56b746d22
+    steps:
+      - name: Verify and install the Windows release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:EXPECTED_SHA256 -cnotmatch '^[a-f0-9]{64}$') {
+            throw 'Set the verified SHA-256 before running this job.'
+          }
+          if ($env:RUNNER_ARCH -ne 'X64') { throw 'Expected an x64 Windows runner.' }
+
+          $qa = Join-Path $env:RUNNER_TEMP "SkyCanvas-$([guid]::NewGuid())"
+          New-Item -ItemType Directory -Path $qa | Out-Null
+          $name = "Sky-Canvas-$env:SKYCANVAS_VERSION-win32-x64.exe"
+          $installer = Join-Path $qa $name
+          Invoke-WebRequest -Uri "$env:RELEASE_URL/$name" -OutFile $installer
+          $digest = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($digest -cne $env:EXPECTED_SHA256) { throw "Installer checksum mismatch: $digest" }
+          Write-Host "Verified Windows installer SHA-256 $digest"
+
+          $installDir = Join-Path $qa 'installed'
+          # The NSIS /D argument consumes the remainder of its command line.
+          $setup = Start-Process -FilePath $installer -ArgumentList @('/S', "/D=$installDir") -PassThru
+          if (-not $setup.WaitForExit(120000)) {
+            $setup.Kill()
+            throw 'Installer did not finish within 120 seconds.'
+          }
+          if ($setup.ExitCode -ne 0) { throw "Installer exited with $($setup.ExitCode)." }
+
+          $app = Join-Path $installDir 'Sky Canvas.exe'
+          $resources = Join-Path $installDir 'resources/app'
+          foreach ($file in @($app, (Join-Path $resources 'dist/renderer/index.html'), (Join-Path $resources 'dist/mcp/server.js'))) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Installed file missing: $file" }
+          }
+
+          $env:SKYCANVAS_USER_DATA_DIR = Join-Path $qa 'profile'
+          $receiptPath = Join-Path $env:SKYCANVAS_USER_DATA_DIR 'smoke-test.json'
+          # The hosted runner renders trusted app files in software.
+          $flags = @('--smoke-test', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader')
+          $process = Start-Process -FilePath $app -ArgumentList $flags -PassThru -RedirectStandardOutput (Join-Path $qa 'stdout.log') -RedirectStandardError (Join-Path $qa 'stderr.log')
+          if (-not $process.WaitForExit(90000)) {
+            $process.Kill()
+            throw 'Installed app did not finish its launch check within 90 seconds.'
+          }
+          if (-not (Test-Path -LiteralPath $receiptPath -PathType Leaf)) {
+            Get-Content (Join-Path $qa 'stderr.log')
+            throw 'Installed app did not write its launch receipt.'
+          }
+          $receiptText = Get-Content -Raw -LiteralPath $receiptPath
+          Write-Host $receiptText
+          $receipt = $receiptText | ConvertFrom-Json
+          if ($process.ExitCode -ne 0 -or -not $receipt.ok -or $receipt.version -cne $env:SKYCANVAS_VERSION -or $receipt.ready.drones -ne 100 -or -not $receipt.ready.safetyPassed -or $receipt.consoleErrors.Count -ne 0) {
+            Get-Content (Join-Path $qa 'stderr.log')
+            throw "Installed app did not render the verified example. Exit code $($process.ExitCode)."
+          }
+
+          & node (Join-Path $resources 'dist/cli/main.js') --version
+          if ($LASTEXITCODE -ne 0) { throw 'Installed CLI failed.' }
+          Push-Location $qa
+          try {
+            & node (Join-Path $resources 'dist/scripts/verify-phase1.js')
+            if ($LASTEXITCODE -ne 0) { throw 'Installed simulation verification failed.' }
+          } finally {
+            Pop-Location
+          }
+
+  mac_intel:
+    name: Verify and launch on Intel macOS
+    runs-on: macos-15-intel
+    timeout-minutes: 8
+    env:
+      EXPECTED_SHA256: c1ee1414a487e909f7eadb1847b04d1b4aa761ab8d017de78e38ef85bd119db4
+    steps:
+      - name: Verify and open the Intel disk image
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$EXPECTED_SHA256" =~ ^[a-f0-9]{64}$ ]]; then
+            echo "Set the verified SHA-256 before running this job." >&2
+            exit 1
+          fi
+          [[ "$(uname -m)" == x86_64 ]]
+          qa="$(mktemp -d "$RUNNER_TEMP/skycanvas.XXXXXX")"
+          name="Sky-Canvas-${SKYCANVAS_VERSION}-darwin-x64.dmg"
+          curl --fail --silent --show-error --location --output "$qa/$name" "$RELEASE_URL/$name"
+          (cd "$qa" && printf '%s  %s\n' "$EXPECTED_SHA256" "$name" | shasum -a 256 -c)
+          hdiutil verify "$qa/$name"
+          mkdir "$qa/volume"
+          hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$qa/volume" "$qa/$name"
+          trap 'hdiutil detach "$qa/volume"' EXIT
+          ditto "$qa/volume/Sky Canvas.app" "$qa/Sky Canvas.app"
+          app="$qa/Sky Canvas.app"
+          binary="$app/Contents/MacOS/Sky Canvas"
+          codesign --verify --deep --strict "$app"
+          [[ "$(lipo -archs "$binary")" == x86_64 ]]
+          export SKYCANVAS_USER_DATA_DIR="$qa/profile"
+          receipt="$SKYCANVAS_USER_DATA_DIR/smoke-test.json"
+          if ! "$binary" --smoke-test --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader > "$qa/smoke.log" 2>&1; then
+            cat "$qa/smoke.log"
+            if [[ -f "$receipt" ]]; then cat "$receipt"; fi
+            exit 1
+          fi
+          cat "$receipt"
+          python3 - "$receipt" "$SKYCANVAS_VERSION" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              receipt = json.load(source)
+          assert receipt["ok"] is True
+          assert receipt["version"] == sys.argv[2]
+          assert receipt["ready"]["drones"] == 100
+          assert receipt["ready"]["safetyPassed"] is True
+          assert receipt["consoleErrors"] == []
+          PY
