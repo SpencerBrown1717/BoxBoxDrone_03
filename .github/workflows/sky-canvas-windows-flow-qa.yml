@@ -1,0 +1,81 @@
+name: Sky Canvas installed Windows workflow verification
+
+on:
+  push:
+    branches: [sky-canvas-phase1-windows-flow-qa]
+
+permissions: {}
+
+jobs:
+  windows:
+    name: Design, preview, export, and replay the installed Windows release
+    runs-on: windows-2025
+    timeout-minutes: 10
+    env:
+      INSTALLER_SHA256: f5c91f1809c7e7a81495962dab909b0fe0bffc3512d57991a6e543b56b746d22
+      ELECTRON_SHA256: 20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd
+    steps:
+      - name: Install the verified release and run an isolated desktop exercise
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_ARCH -ne 'X64') { throw 'Expected an x64 Windows runner.' }
+
+          function Get-VerifiedDownload($uri, $file, $expected) {
+            Invoke-WebRequest -Uri $uri -OutFile $file
+            $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -cne $expected) { throw "Checksum mismatch for ${file}: $actual" }
+            Write-Host "Verified SHA-256 $actual for $(Split-Path -Leaf $file)"
+          }
+
+          $qa = Join-Path $env:RUNNER_TEMP "sky-canvas-flow-$([guid]::NewGuid())"
+          $harness = Join-Path $qa 'harness'
+          New-Item -ItemType Directory -Path $harness -Force | Out-Null
+          $installerName = 'Sky-Canvas-0.2.2-win32-x64.exe'
+          $installer = Join-Path $qa $installerName
+          $siteUrl = 'https://github.com/SpencerBrown1717/BoxBoxDrone_03'
+          Get-VerifiedDownload "$siteUrl/releases/download/sky-canvas-v0.2.2/$installerName" $installer $env:INSTALLER_SHA256
+          $installed = Join-Path $qa 'installed'
+          # NSIS requires /D to be last and consumes the rest of the command line.
+          $setup = Start-Process -FilePath $installer -ArgumentList @('/S', "/D=$installed") -PassThru
+          if (-not $setup.WaitForExit(120000)) {
+            $setup.Kill()
+            throw 'Sky Canvas installation timed out.'
+          }
+          if ($setup.ExitCode -ne 0) { throw "Sky Canvas setup exited with $($setup.ExitCode)." }
+          $env:SKY_FLOW_INSTALLED_APP = Join-Path $installed 'resources/app'
+          if (-not (Test-Path -LiteralPath (Join-Path $installed 'Sky Canvas.exe') -PathType Leaf)) {
+            throw 'The installed Sky Canvas executable is missing.'
+          }
+
+          $runtimeFile = 'electron-v45.5.0-win32-x64.zip'
+          $runtimeArchive = Join-Path $qa $runtimeFile
+          Get-VerifiedDownload "https://github.com/electron/electron/releases/download/v45.5.0/$runtimeFile" $runtimeArchive $env:ELECTRON_SHA256
+          $runtime = Join-Path $qa 'electron'
+          Expand-Archive -LiteralPath $runtimeArchive -DestinationPath $runtime
+
+          $raw = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA"
+          Invoke-WebRequest -Uri "$raw/qa/sky-canvas/windows-flow.cjs" -OutFile (Join-Path $harness 'windows-flow.cjs')
+          '{"name":"sky-canvas-flow-qa","version":"0.2.2","main":"windows-flow.cjs"}' | Set-Content (Join-Path $harness 'package.json') -Encoding utf8
+          $env:SKYCANVAS_USER_DATA_DIR = Join-Path $qa 'profile'
+
+          # Use Chromium software rendering on this runner. Keep the renderer sandbox enabled.
+          $flags = @(('"' + $harness + '"'), '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader')
+          $stdout = Join-Path $qa 'flow.stdout.log'
+          $stderr = Join-Path $qa 'flow.stderr.log'
+          $app = Start-Process -FilePath (Join-Path $runtime 'electron.exe') -ArgumentList $flags -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          if (-not $app.WaitForExit(120000)) {
+            $app.Kill()
+            Get-Content -LiteralPath $stdout, $stderr
+            throw 'The installed-app desktop exercise timed out.'
+          }
+          Get-Content -LiteralPath $stdout
+          if ($app.ExitCode -ne 0) {
+            Get-Content -LiteralPath $stderr
+            throw "The installed-app desktop exercise exited with $($app.ExitCode)."
+          }
+          $receipt = Get-Content -Raw -LiteralPath (Join-Path $env:SKYCANVAS_USER_DATA_DIR 'windows-flow.json') | ConvertFrom-Json
+          if ($receipt.version -cne '0.2.2' -or $receipt.electron -cne '45.5.0' -or $receipt.platform -cne 'win32' -or $receipt.arch -cne 'x64' -or -not $receipt.sandbox -or $receipt.downloads -ne 1 -or $receipt.replay.completed -ne 100 -or -not $receipt.replay.safetyPassed) {
+            throw 'The installed-app desktop exercise did not produce the expected 100-drone replay receipt.'
+          }
+          $receipt | ConvertTo-Json -Depth 5
