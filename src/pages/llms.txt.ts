@@ -45,7 +45,7 @@ export const GET: APIRoute = () => {
     '',
     '## Sky Canvas',
     '',
-    ...(skyCanvasRelease.available ? [`- [Sky Canvas desktop preview](${url('/download')}): download the Mac app to design and simulate drone light shows in 3D.`] : []),
+    ...(skyCanvasRelease.available ? [`- [Sky Canvas desktop preview](${url('/download')}): run Light Show, Drako, or Delivery simulations in the desktop app.`] : []),
     `- [Sky Canvas CLI Preview](${url('/sky-canvas')}): download the command-line tool for light-show artwork.`,
     '',
     section(hubs.technology),

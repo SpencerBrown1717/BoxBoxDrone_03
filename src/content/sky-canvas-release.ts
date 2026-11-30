@@ -1,4 +1,5 @@
-interface MacDownload {
+interface DesktopDownload {
+  platform: 'mac' | 'windows';
   label: string;
   description: string;
   filename: string;
@@ -6,25 +7,35 @@ interface MacDownload {
   sha256: string | null;
 }
 
-const version = '0.2.1';
+const version = '0.2.2';
 const tag = `sky-canvas-v${version}`;
 const assetURL = `https://github.com/SpencerBrown1717/BoxBoxDrone_03/releases/download/${tag}`;
 
 // Fill in bytes and SHA-256 from each tested release ZIP. Leave unavailable builds null.
-const targets: MacDownload[] = [
+const targets: DesktopDownload[] = [
   {
+    platform: 'mac',
     label: 'Apple Silicon',
     description: 'For Macs with an Apple chip.',
-    filename: `Sky-Canvas-${version}-darwin-arm64.zip`,
-    bytes: 134852482,
-    sha256: '41d6e6f77e60eb99944b8bcc4ce429628ec37c1c9335638fb5e3ce3420a8b64f',
+    filename: `Sky-Canvas-${version}-darwin-arm64.dmg`,
+    bytes: 143657832,
+    sha256: '365bdee93d9e979b5bb367c5ff6c79d439c15527ddbdd188627749ac009d89ec',
   },
   {
+    platform: 'mac',
     label: 'Intel',
     description: 'For Macs with an Intel processor.',
-    filename: `Sky-Canvas-${version}-darwin-x64.zip`,
-    bytes: 142287446,
-    sha256: '54494ee834d341345e60a4aa790f4ecb00ef7c5b4c304852e7eabd6bb82efd1e',
+    filename: `Sky-Canvas-${version}-darwin-x64.dmg`,
+    bytes: 152346684,
+    sha256: 'c1ee1414a487e909f7eadb1847b04d1b4aa761ab8d017de78e38ef85bd119db4',
+  },
+  {
+    platform: 'windows',
+    label: 'Windows x64',
+    description: 'For Windows PCs with an Intel or AMD processor.',
+    filename: `Sky-Canvas-${version}-win32-x64.exe`,
+    bytes: 127104507,
+    sha256: 'f5c91f1809c7e7a81495962dab909b0fe0bffc3512d57991a6e543b56b746d22',
   },
 ];
 

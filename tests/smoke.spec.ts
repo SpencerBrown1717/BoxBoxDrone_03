@@ -199,12 +199,12 @@ test('the menus reach every section', async ({ page, isMobile }) => {
   await expect(page.locator('.nav-item.is-current .tab')).toHaveText('Missions');
 });
 
-test('Sky Canvas links only to packaged Mac previews and keeps the CLI available', async ({ page }) => {
+test('Sky Canvas links only to packaged desktop previews and keeps the CLI available', async ({ page }) => {
   const { available, downloads, checksumHref } = skyCanvasRelease;
   await page.goto('/shows');
   const main = page.getByRole('main');
   await expect(main.getByRole('link', { name: 'Get Sky Canvas CLI' })).toHaveAttribute('href', '/sky-canvas');
-  const download = main.getByRole('link', { name: 'Download Sky Canvas for Mac' });
+  const download = main.getByRole('link', { name: 'Download Sky Canvas' });
   if (available) {
     await expect(download).toHaveAttribute('href', '/download');
     await download.click();

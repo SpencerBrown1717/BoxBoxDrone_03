@@ -6,6 +6,8 @@ import { skyCanvasRelease } from '../content/sky-canvas-release';
 import Base from '../layouts/Base.astro';
 
 const { version, downloads, checksumHref, available } = skyCanvasRelease;
+const macAvailable = downloads.some(({ platform }) => platform === 'mac');
+const windowsAvailable = downloads.some(({ platform }) => platform === 'windows');
 const flag = Array.from({ length: 126 }, (_, index) => {
   const row = Math.floor(index / 18);
   const column = index % 18;
@@ -15,17 +17,17 @@ const flag = Array.from({ length: 126 }, (_, index) => {
 ---
 
 <Base
-  title="Download Sky Canvas for Mac | BoxBox Drone"
-  description="Run Light Show, Drako, and Delivery workflows in the Sky Canvas desktop preview for Mac."
+  title="Download Sky Canvas | BoxBox Drone"
+  description="Run Light Show, Drako, and Delivery workflows in the Sky Canvas desktop preview."
   noindex={!available}
 >
   <PageHero
     eyebrow="Sky Canvas desktop preview"
     title="Paint the sky."
-    lead="Set up and run light shows, Drako formations, and deliveries in three dedicated workspaces on your Mac. Start with the sample show, orbit, or delivery route."
+    lead="Set up and run light shows, Drako formations, and deliveries in three dedicated workspaces. Start with the sample show, orbit, or delivery route."
     layout="split"
   >
-    <Button slot="actions" href="#mac-downloads">{available ? 'Download for Mac' : 'Mac availability'}</Button>
+    <Button slot="actions" href="#desktop-downloads">{available ? 'Get Sky Canvas' : 'Desktop availability'}</Button>
     <div class="flag-scene" slot="side" aria-hidden="true">
       <div class="flag-lights">
         {flag.map((color) => <span class={color}></span>)}
@@ -33,21 +35,21 @@ const flag = Array.from({ length: 126 }, (_, index) => {
     </div>
   </PageHero>
 
-  <section class="section section--rule" aria-labelledby="mac-downloads">
+  <section class="section section--rule" aria-labelledby="desktop-downloads">
     <div class="frame release-section">
       <SectionHead
-        id="mac-downloads"
-        title="Sky Canvas for Mac"
-        intro={available ? `Version ${version} · macOS 13 or later · Simulation only` : 'The Mac desktop preview is being prepared.'}
+        id="desktop-downloads"
+        title="Desktop downloads"
+        intro={available ? `Version ${version} · Simulation only` : 'The desktop preview is being prepared.'}
       />
       {available ? (
         <>
           <div class="download-grid">
-            {downloads.map(({ label, description, href, bytes, sha256 }) => (
+            {downloads.map(({ platform, label, description, href, bytes, sha256 }) => (
               <article class="download-card">
                 <h3>{label}</h3>
                 <p>{description}</p>
-                <p class="release-meta">ZIP · {Math.round(bytes / 1_048_576)} MiB</p>
+                <p class="release-meta">{platform === 'mac' ? 'macOS 13 or later · DMG' : 'Windows 11 x64 · EXE'} · {Math.round(bytes / 1_048_576)} MiB</p>
                 <Button href={href} variant="secondary">Download for {label}</Button>
                 <details class="checksum">
                   <summary>SHA-256 checksum</summary>
@@ -57,7 +59,7 @@ const flag = Array.from({ length: 126 }, (_, index) => {
             ))}
           </div>
           <p class="release-meta"><a class="text-link" href={checksumHref}>Download all checksums</a></p>
-          <p class="measure">Sky Canvas runs without an account or a drone. The preview build lacks an Apple Developer ID signature and notarization. The first launch can require approval in macOS.</p>
+          <p class="measure">Sky Canvas runs without an account or a drone. On macOS, the ad hoc signature can require first-launch approval. On Windows, the unsigned preview installer can show a publisher prompt.</p>
         </>
       ) : (
         <p class="measure">Try the <a class="text-link" href="/sky-canvas">command-line artwork preview</a> while the desktop release is in preparation.</p>
@@ -92,11 +94,14 @@ const flag = Array.from({ length: 126 }, (_, index) => {
         <div class="frame release-section">
           <SectionHead id="first-run" title="Run your first show" />
           <ol class="first-run">
-            <li>Check your Mac’s chip or processor in <strong>About This Mac</strong>, then choose the matching ZIP above.</li>
-            <li>Compare the download’s SHA-256 with the one shown on this page. In Terminal, run <code>shasum -a 256</code> followed by the path to the ZIP.</li>
-            <li>Unzip the download, drag <strong>Sky Canvas</strong> to Applications, and open it. If macOS says it cannot verify the developer, open <strong>System Settings</strong>, choose <strong>Privacy &amp; Security</strong>, and click <strong>Open Anyway</strong>. See <a class="text-link" href="https://support.apple.com/en-us/102445">Apple’s steps for opening an app</a>.</li>
+            {macAvailable && <li><strong>On Mac</strong>, choose the disk image for your chip in <strong>About This Mac</strong>. Open the DMG and drag <strong>Sky Canvas</strong> into Applications. If macOS asks for approval when you open it, follow <a class="text-link" href="https://support.apple.com/en-us/102445">Apple’s steps for opening an app</a>.</li>}
+            {windowsAvailable && <li><strong>On Windows</strong>, open the x64 installer. When it finishes, launch <strong>Sky Canvas</strong> from Start.</li>}
             <li>Select <strong>Run light show</strong> to watch the sample in the 3D view. Use the mission switcher for Drako and Delivery.</li>
           </ol>
+          <details class="checksum">
+            <summary>Verify the download before opening it</summary>
+            <p>Compare the output with the checksum above. Use <code>shasum -a 256</code> on Mac or <code>Get-FileHash -Algorithm SHA256</code> in PowerShell, followed by the path to the download.</p>
+          </details>
           <p class="measure">For a terminal-based artwork tool, see the <a class="text-link" href="/sky-canvas">Sky Canvas CLI Preview</a>. It requires Node.js 22.12 or later.</p>
         </div>
       </section>
