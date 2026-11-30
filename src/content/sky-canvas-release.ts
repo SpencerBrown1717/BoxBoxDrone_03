@@ -16,15 +16,15 @@ const targets: MacDownload[] = [
     label: 'Apple Silicon',
     description: 'For Macs with an Apple chip.',
     filename: `Sky-Canvas-${version}-darwin-arm64.zip`,
-    bytes: null,
-    sha256: null,
+    bytes: 134854451,
+    sha256: '6b67af3d664aa33f4918c9eb47b9feded074489f8402af149085331815111bf2',
   },
   {
     label: 'Intel',
     description: 'For Macs with an Intel processor.',
     filename: `Sky-Canvas-${version}-darwin-x64.zip`,
-    bytes: null,
-    sha256: null,
+    bytes: 142289406,
+    sha256: 'a66ea188c247a99d9d3d9d14b552e1bf39262651b5090c672db93c2aa1b30ba7',
   },
 ];
 
