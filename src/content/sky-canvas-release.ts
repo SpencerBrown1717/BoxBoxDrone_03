@@ -6,7 +6,7 @@ interface MacDownload {
   sha256: string | null;
 }
 
-const version = '0.2.0';
+const version = '0.2.1';
 const tag = `sky-canvas-v${version}`;
 const assetURL = `https://github.com/SpencerBrown1717/BoxBoxDrone_03/releases/download/${tag}`;
 
@@ -16,15 +16,15 @@ const targets: MacDownload[] = [
     label: 'Apple Silicon',
     description: 'For Macs with an Apple chip.',
     filename: `Sky-Canvas-${version}-darwin-arm64.zip`,
-    bytes: 134854451,
-    sha256: '6b67af3d664aa33f4918c9eb47b9feded074489f8402af149085331815111bf2',
+    bytes: 134852482,
+    sha256: '41d6e6f77e60eb99944b8bcc4ce429628ec37c1c9335638fb5e3ce3420a8b64f',
   },
   {
     label: 'Intel',
     description: 'For Macs with an Intel processor.',
     filename: `Sky-Canvas-${version}-darwin-x64.zip`,
-    bytes: 142289406,
-    sha256: 'a66ea188c247a99d9d3d9d14b552e1bf39262651b5090c672db93c2aa1b30ba7',
+    bytes: 142287446,
+    sha256: '54494ee834d341345e60a4aa790f4ecb00ef7c5b4c304852e7eabd6bb82efd1e',
   },
 ];
 

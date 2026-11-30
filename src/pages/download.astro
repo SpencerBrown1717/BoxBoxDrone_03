@@ -16,13 +16,13 @@ const flag = Array.from({ length: 126 }, (_, index) => {
 
 <Base
   title="Download Sky Canvas for Mac | BoxBox Drone"
-  description="Get the Sky Canvas desktop preview for Mac to design and simulate drone light shows in 3D."
+  description="Run Light Show, Drako, and Delivery workflows in the Sky Canvas desktop preview for Mac."
   noindex={!available}
 >
   <PageHero
     eyebrow="Sky Canvas desktop preview"
     title="Paint the sky."
-    lead="Design drone light shows on your Mac and play them back in 3D. Sky Canvas comes with a sample show ready to preview."
+    lead="Set up and run light shows, Drako formations, and deliveries in three dedicated workspaces on your Mac. Start with the sample show, orbit, or delivery route."
     layout="split"
   >
     <Button slot="actions" href="#mac-downloads">{available ? 'Download for Mac' : 'Mac availability'}</Button>
@@ -72,30 +72,30 @@ const flag = Array.from({ length: 126 }, (_, index) => {
           <SectionHead id="preview-features" title="What you can simulate" />
           <dl class="workflow-grid">
             <div>
-              <dt>Light shows</dt>
-              <dd>Design a formation and watch the show play in the 3D visualizer.</dd>
+              <dt>Light Show</dt>
+              <dd>Choose a formation and drone count, then run the show in the 3D view.</dd>
+            </div>
+            <div>
+              <dt>Drako</dt>
+              <dd>Choose a scripted formation and preview it before running the scenario.</dd>
             </div>
             <div>
               <dt>Delivery</dt>
-              <dd>Plan a simulated delivery and review its route in the app.</dd>
-            </div>
-            <div>
-              <dt>Drako formations</dt>
-              <dd>Preview fixed formation patterns in the simulator.</dd>
+              <dd>Add stops or load the example route. Review its map and energy checks before running it.</dd>
             </div>
           </dl>
-          <p class="measure">Run simulations in the background. Use the desktop interface, the bundled command-line tools, or a compatible agent through the local MCP server.</p>
+          <p class="measure">See run status beside the 3D view. Open Fleet, Agent, or Jobs when you need them. Background runs can continue while the window is closed.</p>
         </div>
       </section>
 
       <section class="section section--rule" aria-labelledby="first-run">
         <div class="frame release-section">
-          <SectionHead id="first-run" title="Play your first show" />
+          <SectionHead id="first-run" title="Run your first show" />
           <ol class="first-run">
             <li>Check your Mac’s chip or processor in <strong>About This Mac</strong>, then choose the matching ZIP above.</li>
             <li>Compare the download’s SHA-256 with the one shown on this page. In Terminal, run <code>shasum -a 256</code> followed by the path to the ZIP.</li>
             <li>Unzip the download, drag <strong>Sky Canvas</strong> to Applications, and open it. If macOS says it cannot verify the developer, open <strong>System Settings</strong>, choose <strong>Privacy &amp; Security</strong>, and click <strong>Open Anyway</strong>. See <a class="text-link" href="https://support.apple.com/en-us/102445">Apple’s steps for opening an app</a>.</li>
-            <li>Press <strong>Play</strong> to watch the sample show in the visualizer.</li>
+            <li>Select <strong>Run light show</strong> to watch the sample in the 3D view. Use the mission switcher for Drako and Delivery.</li>
           </ol>
           <p class="measure">For a terminal-based artwork tool, see the <a class="text-link" href="/sky-canvas">Sky Canvas CLI Preview</a>. It requires Node.js 22.12 or later.</p>
         </div>
