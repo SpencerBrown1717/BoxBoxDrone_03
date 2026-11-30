@@ -24,7 +24,7 @@ const targets: DesktopDownload[] = [
   {
     platform: 'mac',
     label: 'Intel',
-    description: 'For Macs with an Intel processor.',
+    description: 'For Intel Macs. Launch verification is pending.',
     filename: `Sky-Canvas-${version}-darwin-x64.dmg`,
     bytes: 152346684,
     sha256: 'c1ee1414a487e909f7eadb1847b04d1b4aa761ab8d017de78e38ef85bd119db4',
