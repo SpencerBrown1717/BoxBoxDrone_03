@@ -11,7 +11,7 @@ import { inlineScripts, policyScriptSources } from '../scripts/csp-hashes.mjs';
 const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
 
 test('every response carries the security headers', async ({ request }) => {
-  for (const path of ['/', '/drako', '/models', '/contact', '/not-a-page', '/favicon.svg', '/llms.txt']) {
+  for (const path of ['/', '/drako', '/models', '/contact', '/download', '/not-a-page', '/favicon.svg', '/llms.txt']) {
     const headers = (await request.get(path)).headers();
     expect(headers['strict-transport-security'], path).toBe('max-age=63072000; includeSubDomains; preload');
     expect(headers['x-content-type-options'], path).toBe('nosniff');
@@ -52,7 +52,7 @@ test('pages load nothing from other origins and break no policy', async ({ page,
     Object.defineProperty(window, '__violations', { value: seen });
     document.addEventListener('securitypolicyviolation', (e) => seen.push(`${e.effectiveDirective} ${e.blockedURI}`));
   });
-  for (const path of ['/', '/delivery', '/drako', '/shows', '/models', '/hardware', '/why-america', '/company', '/contact']) {
+  for (const path of ['/', '/delivery', '/drako', '/shows', '/models', '/hardware', '/why-america', '/company', '/contact', '/download']) {
     await page.goto(path);
     await page.evaluate(async () => {
       for (let y = 0; y <= document.documentElement.scrollHeight; y += innerHeight) {

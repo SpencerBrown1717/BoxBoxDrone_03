@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { hubs, topics } from '../src/content/topics';
 import { contact } from '../src/content/pages';
+import { skyCanvasRelease } from '../src/content/sky-canvas-release';
 import { site } from '../src/config/site';
 
 const pages = [
@@ -10,6 +11,7 @@ const pages = [
   ...topics.map((topic) => ({ path: `/${topic.slug}`, h1: topic.hero.title })),
   { path: '/company', h1: 'AI models for drones, built in Palo Alto.' },
   { path: '/contact', h1: 'Talk to us.' },
+  { path: '/download', h1: 'Paint the sky.' },
 ];
 
 function collectErrors(page: Page) {
@@ -195,6 +197,34 @@ test('the menus reach every section', async ({ page, isMobile }) => {
 
   // The menu for the page you're on is marked
   await expect(page.locator('.nav-item.is-current .tab')).toHaveText('Missions');
+});
+
+test('Sky Canvas links only to packaged Mac previews and keeps the CLI available', async ({ page }) => {
+  const { available, downloads, checksumHref } = skyCanvasRelease;
+  await page.goto('/shows');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: 'Get Sky Canvas CLI' })).toHaveAttribute('href', '/sky-canvas');
+  const download = main.getByRole('link', { name: 'Download Sky Canvas for Mac' });
+  if (available) {
+    await expect(download).toHaveAttribute('href', '/download');
+    await download.click();
+  } else {
+    await expect(download).toHaveCount(0);
+    await page.goto('/download');
+  }
+
+  await expect(page).toHaveURL(/\/download$/);
+  const assets = main.locator('a[href*="/releases/download/"]');
+  await expect(assets).toHaveCount(available ? downloads.length + 1 : 0);
+  if (available) {
+    await expect(main.getByRole('link', { name: 'Download all checksums' })).toHaveAttribute('href', checksumHref);
+    for (const { label, href, sha256 } of downloads) {
+      const card = main.getByRole('article').filter({ has: page.getByRole('heading', { name: label, exact: true }) });
+      await expect(card.getByRole('link', { name: `Download for ${label}` })).toHaveAttribute('href', href);
+      await card.getByText('SHA-256 checksum').click();
+      await expect(card.getByText(sha256, { exact: true })).toBeVisible();
+    }
+  }
 });
 
 test('a menu panel previews on hover', async ({ page, isMobile }) => {

@@ -4,6 +4,7 @@
  */
 import type { APIRoute } from 'astro';
 import { site } from '../config/site';
+import { skyCanvasRelease } from '../content/sky-canvas-release';
 import { cardFor, hubs } from '../content/topics';
 
 const url = (href: string) => new URL(href, site.url).href;
@@ -41,6 +42,11 @@ export const GET: APIRoute = () => {
     `- [Home](${url('/')}): the full story in one scroll`,
     '',
     section(hubs.missions),
+    '',
+    '## Sky Canvas',
+    '',
+    ...(skyCanvasRelease.available ? [`- [Sky Canvas desktop preview](${url('/download')}): download the Mac app to design and simulate drone light shows in 3D.`] : []),
+    `- [Sky Canvas CLI Preview](${url('/sky-canvas')}): download the command-line tool for light-show artwork.`,
     '',
     section(hubs.technology),
     '',
