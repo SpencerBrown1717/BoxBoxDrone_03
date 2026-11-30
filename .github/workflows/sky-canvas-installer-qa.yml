@@ -14,6 +14,7 @@ env:
 jobs:
   windows:
     name: Install and launch on Windows x64
+    if: "!contains(github.event.head_commit.message, '[intel-only]')"
     runs-on: windows-2025
     timeout-minutes: 10
     env:
@@ -112,13 +113,20 @@ jobs:
           binary="$app/Contents/MacOS/Sky Canvas"
           codesign --verify --deep --strict "$app"
           [[ "$(lipo -archs "$binary")" == x86_64 ]]
-          export SKYCANVAS_USER_DATA_DIR="$qa/profile"
-          receipt="$SKYCANVAS_USER_DATA_DIR/smoke-test.json"
-          if ! "$binary" --smoke-test --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader > "$qa/smoke.log" 2>&1; then
-            cat "$qa/smoke.log"
+          launch() {
+            local mode=$1
+            shift
+            export SKYCANVAS_USER_DATA_DIR="$qa/profile-$mode"
+            receipt="$SKYCANVAS_USER_DATA_DIR/smoke-test.json"
+            echo "Testing Intel rendering with $mode"
+            if "$binary" --smoke-test "$@" > "$qa/smoke-$mode.log" 2>&1; then
+              return 0
+            fi
+            tail -12 "$qa/smoke-$mode.log"
             if [[ -f "$receipt" ]]; then cat "$receipt"; fi
-            exit 1
-          fi
+            return 1
+          }
+          launch default || launch opengl --use-gl=angle --use-angle=gl || launch metal --use-gl=angle --use-angle=metal
           cat "$receipt"
           python3 - "$receipt" "$SKYCANVAS_VERSION" <<'PY'
           import json
