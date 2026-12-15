@@ -150,34 +150,46 @@ const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURICom
     row.scrollIntoView({ block: 'center' });
   }
   // Preselect the same topic in the form, when it is one of the form's options.
-  const topicSelect = document.querySelector<HTMLSelectElement>('#f-topic');
-  if (topic && topicSelect && [...topicSelect.options].some((o) => o.value === topic)) {
-    topicSelect.value = topic;
+  var topicSelect = document.getElementById('f-topic');
+  if (topic && topicSelect) {
+    for (var i = 0; i < topicSelect.options.length; i++) {
+      if (topicSelect.options[i].value === topic) topicSelect.value = topic;
+    }
   }
+</script>
 
+<script>
   // The form composes an email to the site inbox: no backend, no data stored.
-  const form = document.querySelector<HTMLFormElement>('#contact-form');
-  form?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const selected = topicSelect?.selectedOptions[0];
-    const subject = selected?.dataset.subject || 'Contact';
-    const lines = [
-      `Topic: ${selected?.textContent?.trim() || ''}`,
-      `Request type: ${data.get('type') || ''}`,
-      `Email: ${data.get('email') || ''}`,
-    ];
-    const qty = data.get('qty');
-    if (qty) lines.push(`Number of drones: ${qty}`);
-    const org = data.get('org');
-    if (org) lines.push(`Company or organization: ${org}`);
-    const order = data.get('order');
-    if (order) lines.push(`Order number: ${order}`);
-    const message = data.get('message');
-    if (message) lines.push('', String(message));
-    const href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
-    location.href = href;
-  });
+  var cform = document.getElementById('contact-form');
+  if (cform) {
+    cform.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var data = new FormData(cform);
+      var sel = document.getElementById('f-topic');
+      var opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
+      var subject = (opt && opt.getAttribute('data-subject')) || 'Contact';
+      var lines = [
+        'Topic: ' + (opt ? opt.textContent.trim() : ''),
+        'Request type: ' + (data.get('type') || ''),
+        'Email: ' + (data.get('email') || ''),
+      ];
+      var qty = data.get('qty');
+      if (qty) lines.push('Number of drones: ' + qty);
+      var org = data.get('org');
+      if (org) lines.push('Company or organization: ' + org);
+      var order = data.get('order');
+      if (order) lines.push('Order number: ' + order);
+      var message = data.get('message');
+      if (message) lines.push('', String(message));
+      location.href =
+        'mailto:' +
+        cform.getAttribute('data-email') +
+        '?subject=' +
+        encodeURIComponent(subject) +
+        '&body=' +
+        encodeURIComponent(lines.join('\n'));
+    });
+  }
 </script>
 
 <style>
