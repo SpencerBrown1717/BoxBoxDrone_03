@@ -65,6 +65,21 @@ test('pages load nothing from other origins and break no policy', async ({ page,
   expect(outside).toEqual([]);
 });
 
+test('the buy page, a static file outside Astro, runs its script under the policy', async ({ page }) => {
+  const blocked: string[] = [];
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.defineProperty(window, '__violations', { value: seen });
+    document.addEventListener('securitypolicyviolation', (e) => seen.push(`${e.effectiveDirective} ${e.blockedURI}`));
+  });
+  page.on('pageerror', (error) => blocked.push(error.message));
+  const response = await page.goto('/buy');
+  expect(response?.headers()['content-security-policy'] ?? '').toContain("script-src 'self'");
+  const violations = await page.evaluate(() => (window as unknown as { __violations: string[] }).__violations);
+  expect(violations.filter((v) => v.startsWith('script-src'))).toEqual([]);
+  expect(blocked).toEqual([]);
+});
+
 test('redirects stay on this site', () => {
   for (const rule of vercel.redirects) {
     expect(rule.destination, rule.source).toMatch(/^\/[a-z0-9/#?=-]*$/);
