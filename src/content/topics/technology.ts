@@ -10,14 +10,14 @@ export const models: Topic = {
   section: 'technology',
   card: { title: 'World action model', text: 'One model that flies any drone, trained for every environment and specialized by mission.', icon: 'brain' },
   meta: {
-    title: 'World Action Model for Drones | BoxBox Drone',
+    title: 'Argus World Action Model for Drones | BoxBox Drone',
     description:
-      'BBD is building a world action model for drones: it predicts what happens next and flies the move that gets the job done. Trained for every environment, specialized for delivery, Drako and shows.',
+      'BoxBox Drone is building Argus, a world action model trained for every environment and specialized for delivery, Drako and drone shows.',
   },
   hero: {
     kicker: 'World action model',
     title: 'One model. Every world.',
-    lead: 'A world action model predicts how the world will respond to each move, then flies the move that gets the job done. Ours is trained for every environment and specialized for each mission.',
+    lead: 'Argus is our world action model. It predicts the outcome of each move, then flies the one that gets the job done. We train it for every environment and specialize it for each mission.',
     visual: { scene: 'wam' },
     caption:
       'An illustration of a world action model: camera frames go in, the model imagines several possible next moves, and the drone flies the one with the best predicted outcome.',
@@ -91,7 +91,7 @@ export const models: Topic = {
     id: 'plan',
     title: 'How we plan to beat the field.',
     intro: 'Research models prove the idea. We are building the version that flies for a living.',
-    columns: ['Research models today', 'The BBD model'],
+    columns: ['Research models today', 'Argus'],
     rows: [
       { label: 'Trained on', field: 'Mostly simulation', bbd: 'Simulation and real flights from our own fleet' },
       { label: 'Runs on', field: 'Lab computers, sometimes off the drone', bbd: 'The drone itself, with no link required' },
@@ -102,7 +102,7 @@ export const models: Topic = {
   },
   // sign-off
   how: {
-    title: 'How the BBD model learns',
+    title: 'How Argus learns',
     intro: 'Pre-train broad, specialize narrow, and learn from every flight.',
     steps: [
       {
@@ -142,11 +142,11 @@ export const models: Topic = {
       'Real flight data from our own fleet, not just simulators',
       'Designed and trained in Palo Alto',
     ],
-    note: 'The BBD model is in development. We’ll publish results as flight testing produces them.',
+    note: 'Argus is in development. We’ll publish results as flight testing produces them.',
   },
   related: ['hardware', 'why-america'],
   cta: {
-    title: 'Fly our model on your drones.',
+    title: 'Fly Argus on your drones.',
     text: 'Airframe makers, operators and research labs: talk to us about early access.',
     primary: talk('models'),
     secondary: { label: 'Hardware near zero', href: '/hardware' },
