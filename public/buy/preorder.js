@@ -15,8 +15,11 @@ document.querySelectorAll('[data-gallery]').forEach(function(gal){
     stage.alt = b.getAttribute('aria-label').replace('View: ','');
     capEl.textContent = b.getAttribute('data-cap');
     subEl.textContent = b.getAttribute('data-sub');
-    btns.forEach(function(x){ x.classList.remove('sel'); });
-    b.classList.add('sel');
+    btns.forEach(function(button){
+      var selected = button === b;
+      button.classList.toggle('sel', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
   }
   btns.forEach(function(b, i){ b.addEventListener('click', function(){ show(i); }); });
   gal.querySelector('[data-prev]').addEventListener('click', function(){ show(idx - 1); });
