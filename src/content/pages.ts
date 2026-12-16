@@ -118,4 +118,47 @@ export const contact = {
     },
   ] satisfies ContactTopic[],
   action: 'Email us',
+  /** Write-to line under the hero; the address comes from src/config/site.ts. */
+  direct: 'Or write to',
+  /** The message form. Sending composes an email in the visitor's mail app: nothing is stored. */
+  form: {
+    label: 'Send us a message',
+    title: 'Send us a message.',
+    topic: 'What can we help with?',
+    // sign-off: a Boombox pre-order exists
+    preorder: { id: 'preorder', title: 'Boombox pre-order', subject: 'Boombox pre-order' },
+    qty: 'Number of drones',
+    type: 'Request type',
+    types: ['Pre-order question', 'Fleet or range quote', 'Support', 'Partnership', 'Other'],
+    email: 'Email',
+    org: 'Company or organization',
+    order: 'Order number',
+    orderHint: 'If you have one, it is on your order confirmation. Without it, the email you used at checkout above is enough.',
+    message: 'Message',
+    messageHint: 'Describe your goal and timeline. Leave out sensitive or confidential information.',
+    optional: '(optional)',
+    // sign-off: how BBD uses contact details
+    privacy: 'BoxBox will use these details to respond by email. This inquiry creates no order, subscription or right to use data.',
+    submit: 'Send message',
+    sendHint: 'Sending opens your email app, addressed to',
+  },
+  // sign-off: Boombox price, ship date and refund terms
+  preorder: {
+    eyebrow: 'Boombox · VTOL drone',
+    title: 'Your first drone, flown by a world model.',
+    facts: [
+      { label: 'Price', value: '$599, paid in full' },
+      { label: 'Aim to ship', value: 'By Christmas 2027 for the first 100' },
+      { label: 'If not delivered by Dec 25, 2027', value: "Refund minus Stripe's card fee (about $18)" },
+    ],
+    action: { label: 'Pre-order Boombox', href: '/buy' },
+  },
+  // sign-off: the team reads and answers every message
+  next: {
+    title: 'What happens next',
+    steps: ['You send the form.', 'The team reads every message.', 'We reply by email.'],
+    based: 'Based in',
+    inbox: 'Every topic below also reaches the same inbox:',
+  },
+  topicsLabel: 'What to talk about',
 };

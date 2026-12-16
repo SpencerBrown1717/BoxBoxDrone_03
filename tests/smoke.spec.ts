@@ -241,7 +241,14 @@ test('a menu panel previews on hover', async ({ page, isMobile }) => {
 
 test('the contact page opens an email for each topic and marks the one asked for', async ({ page }) => {
   await page.goto('/contact?topic=drako');
-  await expect(page.locator('#main').getByRole('link', { name: site.email })).toHaveAttribute('href', `mailto:${site.email}`);
+  // The address shows under the hero and again beside the form, and each one is a mail link
+  const emailLinks = page.locator('#main').getByRole('link', { name: site.email });
+  expect(await emailLinks.count()).toBeGreaterThan(0);
+  for (const href of await emailLinks.evaluateAll((els) => els.map((el) => el.getAttribute('href')))) {
+    expect(href).toBe(`mailto:${site.email}`);
+  }
+  // The message form starts on the same topic
+  await expect(page.locator('#f-topic')).toHaveValue('drako');
   const links = page.locator('[data-topic] a');
   expect(await links.count()).toBe(contact.topics.length);
   for (const href of await links.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''))) {
