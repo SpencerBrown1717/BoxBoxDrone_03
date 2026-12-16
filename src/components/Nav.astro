@@ -9,7 +9,7 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import MiniScene from './MiniScene.astro';
 import Button from './Button.astro';
-import { tabs, links } from '../content/nav';
+import { tabs, links, primaryAction } from '../content/nav';
 import { topics } from '../content/topics';
 import { site } from '../config/site';
 
@@ -129,12 +129,12 @@ const section = topics.find((topic) => topic.slug === slug)?.section ?? slug;
           ))
         }
         <li class="menu-cta">
-          <Button href={site.contactUrl} size="lg" data-cta="menu">Talk to us</Button>
+          <Button href={primaryAction.href} size="lg" data-cta="menu">{primaryAction.label}</Button>
         </li>
       </ul>
     </nav>
 
-    <Button href={site.contactUrl} size="sm" class="nav-cta" data-cta="nav">Talk to us</Button>
+    <Button href={primaryAction.href} size="sm" class="nav-cta" data-cta="nav">{primaryAction.label}</Button>
   </div>
 </header>
 

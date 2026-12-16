@@ -52,7 +52,7 @@ test('pages load nothing from other origins and break no policy', async ({ page,
     Object.defineProperty(window, '__violations', { value: seen });
     document.addEventListener('securitypolicyviolation', (e) => seen.push(`${e.effectiveDirective} ${e.blockedURI}`));
   });
-  for (const path of ['/', '/delivery', '/drako', '/shows', '/models', '/hardware', '/why-america', '/company', '/contact', '/download']) {
+  for (const path of ['/', '/delivery', '/drako', '/shows', '/models', '/hardware', '/why-america', '/company', '/contact', '/buy', '/download']) {
     await page.goto(path);
     await page.evaluate(async () => {
       for (let y = 0; y <= document.documentElement.scrollHeight; y += innerHeight) {

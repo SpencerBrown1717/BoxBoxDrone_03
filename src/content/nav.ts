@@ -95,6 +95,9 @@ export const tabs: NavTab[] = [
   },
 ];
 
+/** The same primary action appears in the header and the mobile drawer. */
+export const primaryAction = { label: 'Pre-order', href: '/buy' };
+
 /** Plain links after the menus */
 export const links = [
   { label: 'Why America', href: '/why-america' },

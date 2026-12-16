@@ -153,12 +153,42 @@ test('a chart reads out values on hover', async ({ page, isMobile }) => {
   expect((await tip.textContent())?.trim().length).toBeGreaterThan(0);
 });
 
-test('every Talk to us in the nav goes to the contact page', async ({ page }) => {
-  for (const path of ['/', '/drako', '/company']) {
+test('the header and mobile drawer lead to pre-orders', async ({ page, isMobile }) => {
+  for (const path of ['/', '/models', '/company', '/contact']) {
     await page.goto(path);
-    for (const href of await page.locator('[data-cta="nav"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')))) {
-      expect(href, path).toBe('/contact');
+    const action = page.locator('[data-cta="nav"]');
+    await expect(action).toBeVisible();
+    await expect(action).toHaveText('Pre-order');
+    await expect(action).toHaveAttribute('href', '/buy');
+    if (isMobile) {
+      await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      const drawer = page.locator('[data-cta="menu"]');
+      await expect(drawer).toBeVisible();
+      await expect(drawer).toHaveText('Pre-order');
+      await expect(drawer).toHaveAttribute('href', '/buy');
     }
+  }
+  await page.locator(isMobile ? '[data-cta="menu"]' : '[data-cta="nav"]').click();
+  await expect(page).toHaveURL(/\/buy$/);
+  await expect(page.locator('#boombox')).toBeVisible();
+});
+
+test('pre-order galleries work and checkout waits for the terms checkbox', async ({ page }) => {
+  await page.route('https://buy.stripe.com/**', (route) => route.abort());
+  await page.goto('/buy');
+  const galleries = page.locator('[data-gallery]');
+  const boxes = page.locator('[data-buybox]');
+  await expect(galleries).toHaveCount(3);
+  await expect(boxes).toHaveCount(3);
+  for (const gallery of await galleries.all()) {
+    await gallery.locator('[data-next]').click();
+    await expect(gallery.locator('.galthumbs button').nth(1)).toHaveClass(/sel/);
+  }
+  for (const box of await boxes.all()) {
+    await expect(box.locator('[data-terms]')).not.toBeChecked();
+    await box.locator('[data-cta]').click();
+    await expect(box.locator('[data-terms]')).toBeFocused();
+    await expect(page).toHaveURL(/\/buy$/);
   }
 });
 
@@ -241,7 +271,9 @@ test('a menu panel previews on hover', async ({ page, isMobile }) => {
 
 test('the contact page opens an email for each topic and marks the one asked for', async ({ page }) => {
   await page.goto('/contact?topic=drako');
-  await expect(page.locator('#main').getByRole('link', { name: site.email })).toHaveAttribute('href', `mailto:${site.email}`);
+  const emailLinks = page.locator('#main').getByRole('link', { name: site.email });
+  await expect(emailLinks).toHaveCount(2);
+  for (const link of await emailLinks.all()) await expect(link).toHaveAttribute('href', `mailto:${site.email}`);
   const links = page.locator('[data-topic] a');
   expect(await links.count()).toBe(contact.topics.length);
   for (const href of await links.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''))) {
