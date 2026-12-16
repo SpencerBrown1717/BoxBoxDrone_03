@@ -5,7 +5,6 @@
  */
 import type { IconName } from '../components/icon-paths';
 import { contactHref } from '../config/site';
-import { skyCanvasRelease } from './sky-canvas-release';
 import { cardFor } from './topics';
 
 export type MiniSceneName = 'delivery' | 'drako' | 'shows' | 'model';
@@ -100,5 +99,4 @@ export const tabs: NavTab[] = [
 export const links = [
   { label: 'Why America', href: '/why-america' },
   { label: 'Company', href: '/company' },
-  ...(skyCanvasRelease.available ? [{ label: 'Download', href: '/download' }] : []),
 ];
