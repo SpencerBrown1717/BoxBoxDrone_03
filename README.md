@@ -10,6 +10,8 @@ The website for BoxBox Drone (BBD): AI models for drones, on hardware that costs
 | Missions: last-mile delivery, Drako Drones (unarmed training targets), drone shows | `/missions`, `/delivery`, `/drako`, `/shows` |
 | Technology: the world action model, hardware near zero | `/technology`, `/models`, `/hardware` |
 | Why America, company, contact | `/why-america`, `/company`, `/contact` |
+| Boombox pre-order and parts (a static file, see below) | `/buy` |
+| Sky Canvas desktop preview and CLI preview downloads | `/download`, `/sky-canvas` |
 | For AI assistants | `/llms.txt` |
 
 ## Run it
@@ -18,16 +20,21 @@ The website for BoxBox Drone (BBD): AI models for drones, on hardware that costs
 npm install
 npm run dev                 # http://localhost:4321
 npm run build && npm run preview
+npm run check               # Astro and TypeScript checks
 npm test                    # Playwright tests on desktop and phone, using your installed Google Chrome
+npm run test:skycanvas      # the Sky Canvas CLI preview package
 ```
+
+GitHub Actions runs all three on every pull request and push to `main` (`.github/workflows/ci.yml`), and scans the history for secrets.
 
 ## Edit the words
 
 - Home page copy lives in `src/content/home.ts`, and the menus in `src/content/nav.ts`.
 - Topic pages live in `src/content/topics/`, one object per page: the copy, the chart data, the stage the field has reached, and the IDs of its sources. Sources are in `src/content/topics/sources.ts`; stats, charts, points and milestones cite them by ID, and each page numbers them in the order they appear. Add a page by adding an object and listing it in `src/content/topics/index.ts`; the route, menus, hub cards, sitemap and `llms.txt` pick it up.
-- Company and contact copy lives in `src/content/pages.ts`. Contact topics open an email to `hello@boxboxdrone.com` with the subject filled in, and other pages link to a topic with `/contact?topic=drako` and so on.
+- Company and contact copy lives in `src/content/pages.ts`, including the contact form, the Boombox pre-order card and the what-happens-next steps. Contact topics open an email to `hello@boxboxdrone.com` with the subject filled in, and other pages link to a topic with `/contact?topic=drako` and so on.
 - Site-wide settings (title, description, email, URL) live in `src/config/site.ts`.
 - Every claim about BBD's own products, plans and status is marked `// sign-off` in the content files. Confirm them before changing the marker.
+- `/buy` is not an Astro page: it is a hand-written static file, `public/buy/index.html`, with its images inlined. Its inline script is allowed by hash in `vercel.json`, so after editing it, run `npm run build && node scripts/csp-hashes.mjs` and paste the `script-src` it prints.
 
 ## How it's built
 
@@ -49,6 +56,6 @@ Vercel builds every push to `main` and serves it at www.boxboxdrone.com. Pull re
 
 `vercel.json` sends a strict Content-Security-Policy, HSTS (two years, with subdomains and preload), `X-Frame-Options: DENY`, `nosniff`, a strict Referrer-Policy, `Cross-Origin-Opener-Policy` and a Permissions-Policy that turns off camera, microphone, location, USB, serial and other device access. The site loads nothing from other origins.
 
-Scripts may come only from this site (`'self'`) or match a hash in `script-src`. Astro is set never to inline its bundled scripts (`vite.build.assetsInlineLimit: 0`), so the only inline script is the motion check in `Base.astro`. If you change it, or add one, run `npm run build && node scripts/csp-hashes.mjs` and paste the `script-src` it prints into `vercel.json`. `npm test` fails until you do, because `scripts/serve-dist.mjs` serves the same headers as Vercel and `tests/security.spec.ts` checks them.
+Scripts may come only from this site (`'self'`) or match a hash in `script-src`. Astro is set never to inline its bundled scripts (`vite.build.assetsInlineLimit: 0`), so the only inline scripts are the motion check in `Base.astro` and the script in the static `/buy` page. If you change it, or add one, run `npm run build && node scripts/csp-hashes.mjs` and paste the `script-src` it prints into `vercel.json`. `npm test` fails until you do, because `scripts/serve-dist.mjs` serves the same headers as Vercel and `tests/security.spec.ts` checks them.
 
 To check a deployment, run `scripts/check-security-headers.sh https://www.boxboxdrone.com`, or pass a preview URL with `VERCEL_AUTOMATION_BYPASS_SECRET` set.

@@ -6,13 +6,15 @@ Marketing site for BoxBox Drone (BBD): AI models for drones, on hardware that co
 
 - `npm run dev` starts the dev server on port 4321.
 - `npm run build` builds to `dist/`. It fails on content type errors, so run it after touching `src/content`.
+- `npm run check` runs the Astro and TypeScript checks. Keep it at 0 errors: CI runs it, with `npm test` and `npm run test:skycanvas`, on every PR.
 - `npm test` builds, serves `dist/` with the same headers as Vercel and runs the Playwright tests (desktop and phone).
 - `node scripts/make-assets.mjs` regenerates favicons, app icons, logo files and the OG image from the BBD mark. Keep its copy of the mark in step with `src/lib/mark.ts`.
 - With the build served (`node scripts/serve-dist.mjs 4321`), `node scripts/shoot.mjs 390 844 2 /tmp/shots/phone no mobile` captures every home scene, and `node scripts/shoot-pages.mjs /tmp/pages` captures every page and menu on desktop and phone. Look at them before shipping visual changes.
 
 ## Where things live
 
-- Page copy: `src/content/home.ts` (home), `src/content/topics/missions.ts` (delivery, Drako, shows), `src/content/topics/technology.ts` (world action model, hardware), `src/content/topics/america.ts` (why America), `src/content/pages.ts` (company, contact), `src/content/nav.ts` (menus). Change words there, not in components.
+- Page copy: `src/content/home.ts` (home), `src/content/topics/missions.ts` (delivery, Drako, shows), `src/content/topics/technology.ts` (world action model, hardware), `src/content/topics/america.ts` (why America), `src/content/pages.ts` (company, contact and its form), `src/content/nav.ts` (menus). Change words there, not in components.
+- `/buy` is a static file, `public/buy/index.html`, outside Astro and the content files. Its inline script is allowed by hash in `vercel.json`: after any edit to it, rerun `node scripts/csp-hashes.mjs` on a fresh build and update `script-src`.
 - Stats, charts, points and milestones on topic pages cite sources from `src/content/topics/sources.ts`, by ID. Add the source before the number.
 - Site settings (URL, title, email, contact link): `src/config/site.ts`.
 - Design tokens: `src/styles/tokens.css`. Use the tokens; do not add new colors inline.
