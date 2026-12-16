@@ -6,10 +6,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Pre-order Boombox — $599 | Burrito Delivery Drone | BoxBox Drone</title>
-<meta name="description" content="Pre-order the Boombox VTOL drone for $599, the Toroidal Quiet Propeller Set for $79, and the Fiber-Optic Tether Spool for $249. First batch of 100, refundable if not delivered by December 25, 2027.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Pre-order the Boombox VTOL drone for $599, BoxWing VTOL modules for $39, the Box Wire 5 km fibre tether for $249, the Toroidal Quiet Propeller Set for $79 and Ghost for $20,000. First batch of 100, refundable if not delivered by December 25, 2027.">
 <style>
 :root{
   --bg:#ffffff; --surface:#f6f7f9; --surface2:#eef1f5; --ink:#0b1220; --muted:#5b6575; --line:#dde2ea;
@@ -145,7 +142,9 @@ footer .mono{font-size:12px;color:var(--muted)}
 {"@context":"https://schema.org","@graph":[
 {"@type":"Product","name":"Boombox VTOL drone","description":"Four identical BoxWing VTOL modules in a cardboard box airframe that doubles as the burrito cargo bay, flown by Argus and controlled in Sky Canvas.","brand":{"@type":"Brand","name":"BoxBox Drone"},"offers":{"@type":"Offer","price":"599.00","priceCurrency":"USD","availability":"https://schema.org/PreOrder"}},
 {"@type":"Product","name":"Toroidal Quiet Propeller Set (4)","description":"Four toroidal quiet propellers, 2 CW + 2 CCW, 127 mm, 5.0 mm bore, with raised-mast spacer kit for Boombox.","brand":{"@type":"Brand","name":"BoxBox Drone"},"offers":{"@type":"Offer","price":"79.00","priceCurrency":"USD","availability":"https://schema.org/PreOrder"}},
-{"@type":"Product","name":"Fiber-Optic Tether Spool for Boombox","description":"5 km spool of fibre-optic cable that pays out from the drone in flight, giving a jam-resistant physical link with no RF emission.","brand":{"@type":"Brand","name":"BoxBox Drone"},"offers":{"@type":"Offer","price":"249.00","priceCurrency":"USD","availability":"https://schema.org/PreOrder"}}
+{"@type":"Product","name":"Box Wire fibre tether for Boombox","description":"5 km spool of fibre-optic cable that pays out from the drone in flight, giving a jam-resistant physical link with no RF emission.","brand":{"@type":"Brand","name":"BoxBox Drone"},"offers":{"@type":"Offer","price":"249.00","priceCurrency":"USD","availability":"https://schema.org/PreOrder"}},
+{"@type":"Product","name":"BoxWing VTOL module (V3)","description":"Wing, spar, tilt servo, motor and driver in one unit. Fits any slot on any Boombox.","brand":{"@type":"Brand","name":"BoxBox Drone"},"offers":{"@type":"Offer","price":"39.00","priceCurrency":"USD","availability":"https://schema.org/PreOrder"}},
+{"@type":"Product","name":"Ghost","description":"Ghost by BoxBox Drone.","brand":{"@type":"Brand","name":"BoxBox Drone"},"offers":{"@type":"Offer","price":"20000.00","priceCurrency":"USD","availability":"https://schema.org/PreOrder"}}
 ]}
 </script>
 </head>
@@ -226,14 +225,14 @@ footer .mono{font-size:12px;color:var(--muted)}
       <div class="qty"><button id="minus" aria-label="Decrease quantity">−</button><output id="qtyOut">1</output><button id="plus" aria-label="Increase quantity">+</button></div>
 
       <div class="addon">
-        <div class="a-txt"><b>Add the fibre tether spool</b>5 km spool, +$249. Jam-resistant physical link. <a href="#spool">Details</a></div>
+        <div class="a-txt"><b>Add the Box Wire</b>5 km fibre tether, +$249. Jam-resistant physical link. <a href="#spool">Details</a></div>
         <button id="addonBtn" aria-pressed="false">Add</button>
       </div>
 
       <div class="total-row"><span>Total</span><span id="total">$599.00</span></div>
-      <a class="cta" id="reserveCta" href="https://www.boxboxdrone.com/contact">Reserve now — $599.00</a>
+      <a class="cta" id="reserveCta" href="https://buy.stripe.com/eVqcN50pkgNMej4cgf3oA09">Reserve now — $599.00</a>
       <a class="cta-secondary" href="https://boxboxdrone.com">Buying for a fleet, range or show? Request a quote</a>
-      <p class="placeholder-note">Stripe checkout opens shortly. Until then, Reserve takes you to our contact page and we log your pre-order there.</p>
+      <p class="placeholder-note">You can still change the quantity or add the Box Wire on the Stripe checkout page.</p>
 
       <div class="meta">
         <div><span>Ships from</span><b>BoxBox Drone</b></div>
@@ -376,8 +375,8 @@ footer .mono{font-size:12px;color:var(--muted)}
     <div class="band">
       <div>
         <div class="eyebrow">Accessory · Drako &amp; Tethered Ops</div>
-        <h2 style="margin-top:8px">Add the fibre tether</h2>
-        <p><strong>Fiber-Optic Tether Spool for Boombox: 5 km of fibre-optic cable, $249 pre-order.</strong></p>
+        <h2 style="margin-top:8px">Add the Box Wire</h2>
+        <p><strong>Box Wire: a 5 km fibre-optic tether spool for Boombox, $249 pre-order.</strong></p>
         <p class="lede2">A radio link can be jammed, detected, or simply lost. The spool pays fibre out from the drone as it flies and carries the control and video link on light instead: there is no RF to jam and nothing to detect. When the run ends, the fibre stays down — on a one-way mission the link is expendable, and the spool is the cheap part.</p>
         <ul class="ticks">
           <li><strong>5 km on the spool:</strong> fibre pays out from the drone in flight, so the link never pulls the drone back.</li>
@@ -400,17 +399,72 @@ footer .mono{font-size:12px;color:var(--muted)}
           </svg>
         </div>
       </div>
-      <aside class="buy static" aria-label="Buy the fiber-optic tether spool">
-        <div class="eyebrow">Fiber-Optic Tether Spool (5 km)</div>
+      <aside class="buy static" aria-label="Buy the Box Wire fibre tether">
+        <div class="eyebrow">Box Wire fibre tether (5 km)</div>
         <div class="price" style="margin-top:10px">$249.00</div>
         <p style="margin:8px 0">Pre-order price. Ships with batch 1.</p>
         <p class="avail" style="margin:8px 0"><i></i> Available to pre-order</p>
-        <a class="cta" href="https://www.boxboxdrone.com/contact">Pre-order the spool — $249</a>
-        <p class="placeholder-note">Stripe checkout opens shortly. Until then, this button takes you to our contact page and we log your pre-order there.</p>
+        <a class="cta" href="https://buy.stripe.com/14AcN5goidBA1wicgf3oA0c">Pre-order the Box Wire — $249</a>
         <div class="meta">
           <div><span>Fits</span><b>Boombox — Drako, training, tethered ops</b></div>
           <div><span>Payment</span><b>Secure checkout on Stripe</b></div>
           <div><span>Refunds</span><b>Everything back except Stripe's fee (~$8) if not delivered by Dec 25, 2027</b></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- BOXWING: spare modules -->
+  <section class="section" id="boxwing">
+    <div class="band">
+      <div>
+        <div class="eyebrow">Spares · BoxWing</div>
+        <h2 style="margin-top:8px">Buy spare BoxWing modules</h2>
+        <p><strong>BoxWing VTOL module (V3): wing, spar, tilt servo, motor and driver in one unit, $39 each.</strong></p>
+        <p class="lede2">Every Boombox already comes with four. A spare fits any slot on any Boombox you own, so one module covers a hard landing on any of them.</p>
+        <ul class="ticks">
+          <li><strong>Any module, any slot:</strong> each slot carries an ID the module reads when it seats, so there is nothing to set up.</li>
+          <li><strong>Honest status:</strong> V3 design, bench tests in progress, not yet flown.</li>
+          <li><strong>Pre-order terms:</strong> ships with batch 1. If we cannot deliver by December 25, 2027, we refund everything except Stripe's fee, about $1.43 per order.</li>
+        </ul>
+      </div>
+      <aside class="buy static" aria-label="Buy BoxWing modules">
+        <div class="eyebrow">BoxWing VTOL module (V3)</div>
+        <div class="price" style="margin-top:10px">$39.00</div>
+        <p style="margin:8px 0">Pre-order price, per module. Ships with batch 1.</p>
+        <p class="avail" style="margin:8px 0"><i></i> Available to pre-order</p>
+        <a class="cta" href="https://buy.stripe.com/3cI6oH8VQ6983Eq1BB3oA0b">Pre-order BoxWing modules</a>
+        <p class="placeholder-note">Choose how many on the Stripe checkout page, up to 12.</p>
+        <div class="meta">
+          <div><span>Fits</span><b>Any Boombox, any slot</b></div>
+          <div><span>Payment</span><b>Secure checkout on Stripe</b></div>
+          <div><span>Refunds</span><b>Everything back except Stripe's fee if not delivered by Dec 25, 2027</b></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- GHOST -->
+  <section class="section" id="ghost">
+    <div class="band">
+      <div>
+        <div class="eyebrow">Ghost</div>
+        <h2 style="margin-top:8px">Ghost</h2>
+        <p><strong>Ghost, $20,000 pre-order. Description to come from Spencer.</strong></p>
+        <ul class="ticks">
+          <li><strong>Pre-order terms:</strong> to come from Spencer.</li>
+        </ul>
+      </div>
+      <aside class="buy static" aria-label="Buy Ghost">
+        <div class="eyebrow">Ghost</div>
+        <div class="price" style="margin-top:10px">$20,000.00</div>
+        <p style="margin:8px 0">Pre-order price.</p>
+        <p class="avail" style="margin:8px 0"><i></i> Available to pre-order</p>
+        <a class="cta" href="https://buy.stripe.com/14A3cv4FAbts0se3JJ3oA0a">Pre-order Ghost</a>
+        <p class="placeholder-note">Pay by card or U.S. bank account on the Stripe checkout page.</p>
+        <div class="meta">
+          <div><span>Payment</span><b>Secure checkout on Stripe</b></div>
+          <div><span>Refunds</span><b>Terms to come</b></div>
         </div>
       </aside>
     </div>
@@ -425,7 +479,7 @@ footer .mono{font-size:12px;color:var(--muted)}
       <div class="step"><b>Starter — 1 drone · $599</b>One Boombox, Sky Canvas, flag show preloaded. Learn the system end to end.</div>
       <div class="step"><b>Show Section — 10 drones · $5,990</b>Ten Boomboxes plus a formation-design session and show verification support.</div>
       <div class="step"><b>Range / Fleet — 25 drones · $14,975</b>Twenty-five Boomboxes for a training range or delivery pilot, plus scenario / route design support.</div>
-      <div class="step"><b>Spares — BoxWing modules only</b>One spare BoxWing module ($149 at batch-1 pricing) covers any slot on any drone you own. The box is 35¢ at volume — we include spares free.</div>
+      <div class="step"><b>Spares — BoxWing modules only</b>One spare BoxWing module (<a href="#boxwing">$39 at batch-1 pricing</a>) covers any slot on any drone you own. The box is 35¢ at volume — we include spares free.</div>
     </div>
   </section>
 
@@ -466,57 +520,12 @@ footer .mono{font-size:12px;color:var(--muted)}
 
   <footer>
     <p><strong>Additional details</strong> — Name: Boombox VTOL drone (V3) · Description: Reserve a Boombox for $599: four identical BoxWing VTOL modules in a cardboard box airframe that doubles as the burrito cargo bay, flown by Argus and controlled in Sky Canvas. We aim to ship the first 100 by Christmas 2027.</p>
-    <p class="mono">Products: Boombox VTOL drone · 599.00 USD · Toroidal Quiet Propeller Set (4) · 79.00 USD · Fiber-Optic Tether Spool (5 km) · 249.00 USD · Availability: PreOrder · boxboxdrone.com/buy</p>
+    <p class="mono">Products: Boombox VTOL drone · 599.00 USD · Toroidal Quiet Propeller Set (4) · 79.00 USD · Box Wire fibre tether (5 km) · 249.00 USD · BoxWing VTOL module (V3) · 39.00 USD · Ghost · 20,000.00 USD · Availability: PreOrder · boxboxdrone.com/buy</p>
   </footer>
 </div>
 
-<div class="stickybar"><div><b id="barPrice">$599</b><div style="font-size:12px;color:var(--muted)">First batch · 100</div></div><a class="cta" id="barCta" href="https://www.boxboxdrone.com/contact">Reserve now</a></div>
+<div class="stickybar"><div><b id="barPrice">$599</b><div style="font-size:12px;color:var(--muted)">First batch · 100</div></div><a class="cta" id="barCta" href="https://buy.stripe.com/eVqcN50pkgNMej4cgf3oA09">Reserve now</a></div>
 
-<script>
-var mainImg=document.getElementById('mainImg');
-var viewLabel=document.getElementById('viewLabel');
-var viewCaption=document.getElementById('viewCaption');
-document.querySelectorAll('.thumbs button').forEach(function(b){
-  b.addEventListener('click',function(){
-    document.querySelectorAll('.thumbs button').forEach(function(x){x.setAttribute('aria-pressed','false')});
-    b.setAttribute('aria-pressed','true');
-    mainImg.src=b.dataset.src; mainImg.alt=b.dataset.alt;
-    viewLabel.textContent=b.dataset.label; viewCaption.textContent=b.dataset.caption;
-  });
-});
-var descs={
-  Show:"Light shows in Sky Canvas. Two-way: fly out, perform, return. American flag preloaded.",
-  Delivery:"Burrito delivery, starting with batch 1. One-way last-mile flight, no return reserve. Person detection only — never facial recognition.",
-  Drako:"Reusable target drone. Two-way swarm flights for training ranges — built to be shot down, cheap to replace."
-};
-var mission='Delivery';
-document.querySelectorAll('.variants button').forEach(function(b){
-  b.addEventListener('click',function(){
-    document.querySelectorAll('.variants button').forEach(function(x){x.setAttribute('aria-pressed','false')});
-    b.setAttribute('aria-pressed','true');
-    mission=b.dataset.variant;
-    document.getElementById('variantDesc').textContent=descs[mission];
-    renderBuy();
-  });
-});
-var qty=1, price=599, addon=false, addonPrice=249;
-function money(n){ return '$'+n.toLocaleString('en-US')+'.00'; }
-function renderBuy(){
-  var total=qty*price+(addon?addonPrice:0);
-  document.getElementById('qtyOut').textContent=qty;
-  document.getElementById('total').textContent=money(total);
-  document.getElementById('reserveCta').textContent='Reserve now — '+money(total);
-  document.getElementById('barPrice').textContent='$'+total.toLocaleString('en-US');
-}
-document.getElementById('minus').addEventListener('click',function(){ if(qty>1){qty--;renderBuy();} });
-document.getElementById('plus').addEventListener('click',function(){ if(qty<3){qty++;renderBuy();} });
-document.getElementById('addonBtn').addEventListener('click',function(){
-  addon=!addon;
-  this.setAttribute('aria-pressed',addon?'true':'false');
-  this.textContent=addon?'Added':'Add';
-  renderBuy();
-});
-renderBuy();
-</script>
+<script src="/buy/buy.js" defer></script>
 </body>
 </html>
