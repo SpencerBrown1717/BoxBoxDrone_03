@@ -214,15 +214,12 @@ footer .mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
       <p class="deliv"><b>FREE delivery</b> to U.S. addresses. Sales tax where it applies.</p>
       <p class="ship">Aims to ship by <b>Christmas 2027</b></p>
       <p class="avail">Available to pre-order</p>
-      <div class="qty-label">Quantity</div>
-      <div class="qty"><button data-minus aria-label="Decrease quantity">−</button><output data-qty-out>1</output><button data-plus aria-label="Increase quantity">+</button></div>
-      <div class="totalrow"><span>Total</span><span data-total>$599.00</span></div>
       <div class="terms" data-terms-wrap>
         <input type="checkbox" id="terms-boombox" data-terms>
         <label for="terms-boombox">I agree to the <a href="#what-happens">pre-order terms</a></label>
       </div>
-      <a class="reserve" data-cta href="https://www.boxboxdrone.com/contact">Reserve now — $599.00</a>
-      <p class="placeholder-note">Stripe checkout opens shortly. Until then, this button takes you to our contact page and we log your pre-order there.</p>
+      <a class="reserve" data-cta href="https://buy.stripe.com/28E4gz3Bw4106QCeon3oA0j">Reserve now — $599.00</a>
+      <p class="placeholder-note">Opens Stripe's secure checkout, where you choose how many drones (up to 3) and can add BoxWing modules ($149), a tether spool ($249) or a quiet propeller set ($79). Stripe shows the full total, with any sales tax, before you pay.</p>
       <p class="waitlist">Not ready to pay? <a href="https://boxboxdrone.com">Join the free waitlist</a></p>
       <dl class="meta">
         <div class="row"><dt>Payment</dt><dd>Secure checkout on Stripe</dd></div>
@@ -289,15 +286,12 @@ footer .mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
       <p class="deliv"><b>Delivery</b> — ships with batch 1, to U.S. addresses. Sales tax where it applies.</p>
       <p class="ship">Aims to ship by <b>Christmas 2027</b></p>
       <p class="avail">Available to pre-order</p>
-      <div class="qty-label">Quantity</div>
-      <div class="qty"><button data-minus aria-label="Decrease quantity">−</button><output data-qty-out>1</output><button data-plus aria-label="Increase quantity">+</button></div>
-      <div class="totalrow"><span>Total</span><span data-total>$79.00</span></div>
       <div class="terms" data-terms-wrap>
         <input type="checkbox" id="terms-props" data-terms>
         <label for="terms-props">I agree to the <a href="#what-happens">pre-order terms</a></label>
       </div>
-      <a class="reserve" data-cta href="https://www.boxboxdrone.com/contact">Pre-order the quiet set — $79.00</a>
-      <p class="placeholder-note">Stripe checkout opens shortly. Until then, this button takes you to our contact page and we log your pre-order there.</p>
+      <a class="reserve" data-cta href="https://buy.stripe.com/eVqcN54FAeFEgrcbcb3oA0n">Pre-order the quiet set — $79.00</a>
+      <p class="placeholder-note">Opens Stripe's secure checkout, where you choose how many sets (up to 3) and can add BoxWing modules ($149) or a tether spool ($249). Stripe shows the full total, with any sales tax, before you pay.</p>
       <p class="waitlist">Not ready to pay? <a href="https://boxboxdrone.com">Join the free waitlist</a></p>
       <dl class="meta">
         <div class="row"><dt>Payment</dt><dd>Secure checkout on Stripe</dd></div>
@@ -362,15 +356,12 @@ footer .mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
       <p class="deliv"><b>Delivery</b> — ships with batch 1, to U.S. addresses. Sales tax where it applies.</p>
       <p class="ship">Aims to ship by <b>Christmas 2027</b></p>
       <p class="avail">Available to pre-order</p>
-      <div class="qty-label">Quantity</div>
-      <div class="qty"><button data-minus aria-label="Decrease quantity">−</button><output data-qty-out>1</output><button data-plus aria-label="Increase quantity">+</button></div>
-      <div class="totalrow"><span>Total</span><span data-total>$249.00</span></div>
       <div class="terms" data-terms-wrap>
         <input type="checkbox" id="terms-spool" data-terms>
         <label for="terms-spool">I agree to the <a href="#what-happens">pre-order terms</a></label>
       </div>
-      <a class="reserve" data-cta href="https://www.boxboxdrone.com/contact">Pre-order the spool — $249.00</a>
-      <p class="placeholder-note">Stripe checkout opens shortly. Until then, this button takes you to our contact page and we log your pre-order there.</p>
+      <a class="reserve" data-cta href="https://buy.stripe.com/dRmbJ11to7dc3Eqgwv3oA0m">Pre-order the spool — $249.00</a>
+      <p class="placeholder-note">Opens Stripe's secure checkout, where you choose how many spools (up to 3) and can add BoxWing modules ($149) or a quiet propeller set ($79). Stripe shows the full total, with any sales tax, before you pay.</p>
       <p class="waitlist">Not ready to pay? <a href="https://boxboxdrone.com">Join the free waitlist</a></p>
       <dl class="meta">
         <div class="row"><dt>Payment</dt><dd>Secure checkout on Stripe</dd></div>
@@ -529,21 +520,10 @@ document.querySelectorAll('[data-gallery]').forEach(function(gal){
   show(0);
 });
 document.querySelectorAll('[data-buybox]').forEach(function(box){
-  var price = parseFloat(box.getAttribute('data-price'));
-  var label = box.getAttribute('data-label');
-  var qty = 1;
-  var out = box.querySelector('[data-qty-out]');
-  var total = box.querySelector('[data-total]');
+  // Quantity and add-ons are chosen on Stripe's checkout; the page only gates the link on the terms box.
   var cta = box.querySelector('[data-cta]');
   var terms = box.querySelector('[data-terms]');
   var wrap = box.querySelector('[data-terms-wrap]');
-  function render(){
-    out.textContent = qty;
-    total.textContent = money(qty * price);
-    cta.textContent = label + ' — ' + money(qty * price);
-  }
-  box.querySelector('[data-minus]').addEventListener('click', function(){ if (qty > 1){ qty--; render(); } });
-  box.querySelector('[data-plus]').addEventListener('click', function(){ if (qty < 3){ qty++; render(); } });
   cta.addEventListener('click', function(e){
     if (!terms.checked){
       e.preventDefault();
@@ -554,7 +534,6 @@ document.querySelectorAll('[data-buybox]').forEach(function(box){
     }
   });
   terms.addEventListener('change', function(){ wrap.classList.remove('nudge'); });
-  render();
 });
 </script>
 </body>
