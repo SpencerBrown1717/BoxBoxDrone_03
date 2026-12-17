@@ -299,7 +299,7 @@ test.describe('Boombox pre-order', () => {
     await expect(page.locator('#hosted-note')).toBeVisible();
     await page.locator('[data-terms]').check();
     await page.locator('[data-cta]').click();
-    await expect(page.locator('#instructions')).toContainText('Fiber-Optic Tether Spool');
+    await expect(page.locator('#instructions')).toContainText('BoxWire canister (5 km)');
     await expect(page.locator('[data-expected]')).toHaveText('$848');
     await page.keyboard.press('Escape');
     await page.locator('[data-item="drone"]').uncheck();

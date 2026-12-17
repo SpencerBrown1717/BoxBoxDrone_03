@@ -166,7 +166,7 @@ function hostedCheckout() {
     return;
   }
   find('#primary-item').textContent = '1 × ' + primary.name;
-  const checkoutNames = { drone: 'Boombox VTOL drone', props: 'Toroidal Quiet Propeller Set (4)', module: 'BoxWing VTOL module', spool: 'Fiber-Optic Tether Spool (5 km)' };
+  const checkoutNames = { drone: 'Boombox VTOL drone', props: 'Toroidal Quiet Propeller Set (4)', module: 'BoxWing VTOL module', spool: 'BoxWire canister (5 km)' };
   find('#instructions').replaceChildren(...chosen.map(p => {
     const item = document.createElement('li');
     const label = document.createElement('span');
