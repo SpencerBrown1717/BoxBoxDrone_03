@@ -4,6 +4,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # One pull request a week for minor and patch updates, instead of one per package
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # @astrojs/check (npm run check) supports TypeScript 5 and 6 only
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
