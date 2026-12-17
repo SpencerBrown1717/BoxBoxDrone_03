@@ -18,12 +18,11 @@ const install = [
 ].join('\n');
 ---
 <Base title="Sky Canvas | BoxBox Drone"
-  description="Run an Argus rehearsal or Boombox delivery simulation in your browser. Get Sky Canvas for Mac and Windows.">
+  description="Rehearse a drone show with Argus in your browser. Get Sky Canvas for Mac and Windows.">
   <PageHero eyebrow="BoxBox Drone simulator" title="Sky Canvas" layout="split"
-    lead="Rehearse a drone show with Argus or replay a Boombox delivery through a GPS outage. Both simulations run in your browser.">
+    lead="Rehearse a drone show in your browser with Argus. Choose a formation and watch the drones share observations.">
     {skyCanvasRelease.available && <Button slot="actions" href="/download">Download Sky Canvas</Button>}
     <Button slot="actions" variant="secondary" href="/argus">Rehearse a show</Button>
-    <Button slot="actions" variant="secondary" href="/ground-replay">Try the delivery replay</Button>
     <a class="preview" slot="side" href="/argus" aria-label="Open the Argus show rehearsal">
       <img src="/sky-canvas/rehearsal.webp" alt="Simulated lights in a heart formation over the fictional North Bay map" width="1440" height="916" />
     </a>

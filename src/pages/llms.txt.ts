@@ -47,7 +47,6 @@ export const GET: APIRoute = () => {
     '',
     ...(skyCanvasRelease.available ? [`- [Sky Canvas desktop preview](${url('/download')}): run Light Show, Drako, or Delivery simulations in the desktop app.`] : []),
     `- [Argus show rehearsal](${url('/argus')}): simulate shared observations during a drone show.`,
-    `- [Boombox delivery replay](${url('/ground-replay')}): compare synthetic camera images and GPS readings.`,
     `- [Sky Canvas CLI Preview](${url('/sky-canvas')}): download the command-line tool for light-show artwork.`,
     '',
     section(hubs.technology),

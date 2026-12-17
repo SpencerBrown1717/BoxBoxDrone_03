@@ -18,17 +18,16 @@ const flag = Array.from({ length: 126 }, (_, index) => {
 
 <Base
   title="Download Sky Canvas | BoxBox Drone"
-  description="Download Sky Canvas for Mac or Windows to plan simulated missions, rehearse shows with Argus and replay a Boombox delivery."
+  description="Download Sky Canvas for Mac or Windows to plan simulated missions and rehearse drone shows with Argus."
   noindex={!available}
 >
   <PageHero
     eyebrow="Desktop simulator"
     title="Sky Canvas"
-    lead="Plan missions on a map, rehearse light shows with Argus and see how Boombox compares a camera image with the ground when GPS drops out."
+    lead="Plan missions on a map, check a delivery route’s energy use and rehearse light shows with Argus."
     layout="split"
   >
     <Button slot="actions" href="#desktop-downloads">{available ? 'Get Sky Canvas' : 'Desktop availability'}</Button>
-    <Button slot="actions" variant="secondary" href="/ground-replay">Try the delivery replay</Button>
     <Button slot="actions" variant="secondary" href="/argus">Rehearse a show</Button>
     <div class="flag-scene" slot="side" aria-hidden="true">
       <div class="flag-lights">
@@ -93,7 +92,7 @@ const flag = Array.from({ length: 126 }, (_, index) => {
             </div>
             <div>
               <dt>Delivery</dt>
-              <dd>Plan a route and check its energy use. Open Ground reference replay to compare GPS with simulated camera images.</dd>
+              <dd>Plan a route and check its energy use.</dd>
             </div>
           </dl>
           <p class="measure">See run status beside the 3D view. Open Fleet, Agent, or Jobs when you need them. Background runs can continue while the window is closed.</p>
