@@ -11,7 +11,8 @@ const pages = [
   ...topics.map((topic) => ({ path: `/${topic.slug}`, h1: topic.hero.title })),
   { path: '/company', h1: 'AI models for drones, built in Palo Alto.' },
   { path: '/contact', h1: contact.checkout.title },
-  { path: '/download', h1: 'Paint the sky.' },
+  { path: '/download', h1: 'Sky Canvas' },
+  { path: '/sky-canvas', h1: 'Sky Canvas' },
 ];
 
 function collectErrors(page: Page) {
@@ -363,11 +364,11 @@ test('the menus reach every section', async ({ page, isMobile }) => {
   await expect(page.locator('.nav-item.is-current .tab')).toHaveText('Missions');
 });
 
-test('Sky Canvas links only to packaged desktop previews and keeps the CLI available', async ({ page }) => {
+test('Shows opens Argus and links to the verified Sky Canvas downloads', async ({ page }) => {
   const { available, downloads, checksumHref } = skyCanvasRelease;
   await page.goto('/shows');
   const main = page.getByRole('main');
-  await expect(main.getByRole('link', { name: 'Get Sky Canvas CLI' })).toHaveAttribute('href', '/sky-canvas');
+  await expect(main.getByRole('link', { name: 'Rehearse with Argus' })).toHaveAttribute('href', '/argus');
   const download = main.getByRole('link', { name: 'Download Sky Canvas' });
   if (available) {
     await expect(download).toHaveAttribute('href', '/download');
