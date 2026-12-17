@@ -1,0 +1,19 @@
+---
+import { site } from '../config/site';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="canonical" href={site.url + '/argus'} />
+  <link rel="icon" href="/sky-canvas/icon.png" />
+  <title>Argus show rehearsal | Sky Canvas</title>
+  <meta name="description" content="Run a simulated light show and see what individual drones learn from shared reports. No account, physical aircraft or live telemetry required." />
+</head>
+<body>
+  <button id="argus-open">Open Argus rehearsal</button>
+  <noscript><p>Enable JavaScript to run this simulation, or <a href="/download">get Sky Canvas for desktop</a>.</p></noscript>
+  <script is:inline src="/sky-canvas/argus-rehearsal.js"></script>
+</body>
+</html>

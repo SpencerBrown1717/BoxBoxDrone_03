@@ -8,7 +8,7 @@ import { bundles, products, imageUrl, views, kit, price, subtotal } from '../con
 // Publish only a capability flag. Account credentials stay in the server runtime.
 const hostedOnly = process.env.VERCEL === '1' && !process.env.BOXBOX_STRIPE_KEY;
 const gallery = Object.entries(views);
-const links = [['Missions', '/missions'], ['Technology', '/technology'], ['Sky Canvas', '/sky-canvas'], ['Company', '/company'], ['Contact', '/contact']];
+const links = [['Missions', '/missions'], ['Technology', '/technology'], ['Sky Canvas', '/download'], ['Company', '/company'], ['Contact', '/contact']];
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': products.map(p => ({
@@ -55,7 +55,7 @@ const structuredData = {
     <div class="intro">
       <p class="status"><i></i>Available for pre-order</p>
       <h1 id="title">Boombox V3</h1>
-      <p>VTOL drone with four snap-in BoxWings, toroidal props and a replaceable cardboard body.</p>
+      <p>VTOL drone with four snap-in BoxWings, toroidal props and a replaceable cardboard body.<br /><a href="/ground-replay">Try the delivery replay</a></p>
     </div>
     <div class="gallery" data-gallery>
       <div class="stage">
@@ -151,7 +151,7 @@ const structuredData = {
         <div><dt>Spares</dt><dd>One spare set of propellers</dd></div>
         <div><dt>Flight system</dt><dd>Battery, power bus and onboard Argus flight software</dd></div>
         <div><dt>Delivery kit</dt><dd>Insulated liner and a package drop tether</dd></div>
-        <div><dt>Software</dt><dd><a href="/sky-canvas">Sky Canvas</a> for Mac with the flag show simulation</dd></div>
+        <div><dt>Software</dt><dd><a href="/download">Download Sky Canvas</a> to simulate deliveries and light shows.</dd></div>
       </dl>
       <p class="fine">Pre-orders fund the first flying hardware. Boombox has yet to fly, and we haven’t measured the noise levels of these propellers.</p>
     </div>

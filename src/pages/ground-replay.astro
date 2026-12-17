@@ -1,0 +1,104 @@
+---
+import { site } from '../config/site';
+// The three external scripts below mirror the Sky Canvas offline player.
+// Their order matters. The viewer reads GroundCity and GroundRecords.
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ground reference replay | Sky Canvas | BoxBox Drone</title>
+  <meta name="description" content="Replay a simulated Boombox delivery and compare GPS readings with camera images and a fictional Argus map.">
+  <link rel="canonical" href={site.url + '/ground-replay'}>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/ground-replay/ground.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/download"><img width="30" height="30" src="/ground-replay/boxbox-mark.png" alt="">Sky Canvas <span class="crumb">/ &nbsp; Delivery</span></a>
+    <span class="sim">Offline simulation</span>
+  </header>
+  <main>
+    <noscript><p>Enable JavaScript to play the simulated delivery.</p></noscript>
+    <div class="intro">
+      <h1>Ground reference</h1>
+      <p>Compare Boombox’s simulated camera view with the Argus map along a fictional delivery route.</p>
+    </div>
+    <nav aria-label="Replay scenario" id="cases"></nav>
+    <div id="revision" hidden>
+      <label><input id="useReview" type="checkbox"> Use the reviewed map</label>
+      <p id="version"></p>
+    </div>
+    <div class="layout">
+      <section class="map">
+        <div class="bar">
+          <h2>Delivery replay</h2>
+          <label><input type="checkbox" id="showCoverage" checked> Argus sightings</label>
+        </div>
+        <div class="mapClip"><canvas id="city" width="1920" height="768" aria-label="Overhead diagram of the simulated delivery"></canvas></div>
+        <div class="key">
+          <span><i class="visual"></i>Ground match</span>
+          <span><i class="gps"></i>GPS</span>
+          <span><i class="truth"></i>Simulator</span>
+          <span><i class="path"></i>Route</span>
+        </div>
+        <div class="transport">
+          <div class="timeline"><input id="scrub" type="range" value="0" min="0" step="1" aria-label="Replay frame"><canvas id="marks" height="10" width="900" aria-hidden="true"></canvas></div>
+          <div class="controls">
+            <button class="icon" id="prev" title="Previous frame" aria-label="Previous frame"><svg viewBox="0 0 20 20"><path d="M4 4v12h2V4zm12 0L7 10l9 6z"/></svg></button>
+            <button class="icon accent" id="play" aria-label="Play"><svg viewBox="0 0 20 20"><path id="playShape" d="M5 3v14l12-7z"/></svg></button>
+            <button class="icon" id="next" title="Next frame" aria-label="Next frame"><svg viewBox="0 0 20 20"><path d="M14 4v12h2V4zM4 4l9 6-9 6z"/></svg></button>
+            <output id="clock"></output>
+            <button id="event">Jump to event</button>
+          </div>
+        </div>
+      </section>
+      <section class="compare">
+        <div class="bar"><h2>Boombox vision</h2><span class="mono">64 × 64 px</span></div>
+        <div class="inside">
+          <div class="pictures">
+            <figure><canvas id="camera" width="64" height="64"></canvas><figcaption>Camera input</figcaption></figure>
+            <figure><div class="ref"><canvas id="reference" width="64" height="64"></canvas><span hidden id="noMatch">Withheld</span></div><figcaption id="caption">Argus reference</figcaption></figure>
+          </div>
+          <div role="status"><h3 id="result"></h3><p id="meaning"></p></div>
+          <dl>
+            <div><dt>Ground position</dt><dd id="fix"></dd></div>
+            <div><dt>GPS position</dt><dd id="sat"></dd></div>
+            <div><dt>Distance apart</dt><dd id="diff"></dd></div>
+            <div><dt>Ground error vs. simulator</dt><dd id="error"></dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+    <section class="below">
+      <div><div class="bar"><h2>Argus map</h2><span id="counts" class="mono"></span></div>
+        <div id="blocks" aria-hidden="true"></div>
+        <p id="history"></p>
+        <p id="signal" hidden></p>
+      </div>
+      <div><div class="bar"><h2>Sky Canvas</h2><span class="mono" id="phase"></span></div>
+        <p id="decision"></p>
+      </div>
+    </section>
+    <details>
+      <summary>How to read this simulation</summary>
+      <p>The 800 m outbound route is part of Sky Canvas’s fixed round-trip test. The player advances one recorded sample at a time, with extra samples during GPS loss. The clock shows elapsed simulation time.</p>
+      <p>Boombox compares a noisy, north-up image with a synthetic map at a fixed scale of one metre per pixel. The camera view is cropped from the same drawing used as the reference. The matcher receives only pixels. White marks the simulator position, used to score matches. All coordinates are local X and Y in metres.</p>
+      <p>Two simulated survey views check each of 17 blocks every 40 seconds until surveys stop. Argus marks reports as recent for 45 seconds, remembers them for 300 seconds, then forgets them. The strip shows this delivery’s accepted reports. Bright marks are recent and dim marks are remembered. Reports never change the reference used to score this flight.</p>
+      <p>Changed roof replays the same camera frames against two editions of the map. Two fictional surveyors submit the same replacement tile, then a simulated reviewer approves it for a separate replay. The surveys use the same drawing. They cannot establish real-world accuracy.</p>
+      <p>Only the two outage cases exercise the simulator’s GPS decision. The offset, covered lens, duplicate block, changed roof and expired map change the comparison only. All thresholds are illustrative. This replay cannot identify spoofing or electromagnetic interference, direct an aircraft or demonstrate real flight accuracy.</p>
+    </details>
+  </main>
+  <footer>
+    <a href="/buy">Explore Boombox V3</a>
+    <a href="/download">Download Sky Canvas</a>
+  </footer>
+</div>
+<script is:inline src="/ground-replay/ground-city.js"></script>
+<script is:inline src="/ground-replay/ground-records.js"></script>
+<script is:inline src="/ground-replay/ground-view.js"></script>
+</body>
+</html>

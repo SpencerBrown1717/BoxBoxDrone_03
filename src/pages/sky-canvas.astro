@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Button from '../components/Button.astro';
 import { skyCanvasRelease } from '../content/sky-canvas-release';
 import preview from '../../tools/skycanvas-preview/package.json';
@@ -16,17 +17,27 @@ const install = [
   'npm exec --offline -- skycanvas render show.json preview.svg',
 ].join('\n');
 ---
-<Base title="Download Sky Canvas CLI Preview | BoxBox Drone"
-  description="Download the offline Sky Canvas command-line preview to create and view light-show artwork on your computer.">
-  <section class="section">
+<Base title="Sky Canvas | BoxBox Drone"
+  description="Run an Argus rehearsal or Boombox delivery simulation in your browser. Get Sky Canvas for Mac and Windows.">
+  <PageHero eyebrow="BoxBox Drone simulator" title="Sky Canvas" layout="split"
+    lead="Rehearse a drone show with Argus or replay a Boombox delivery through a GPS outage. Both simulations run in your browser.">
+    {skyCanvasRelease.available && <Button slot="actions" href="/download">Download Sky Canvas</Button>}
+    <Button slot="actions" variant="secondary" href="/argus">Rehearse a show</Button>
+    <Button slot="actions" variant="secondary" href="/ground-replay">Try the delivery replay</Button>
+    <a class="preview" slot="side" href="/argus" aria-label="Open the Argus show rehearsal">
+      <img src="/sky-canvas/rehearsal.webp" alt="Simulated lights in a heart formation over the fictional North Bay map" width="1440" height="916" />
+    </a>
+  </PageHero>
+  <section class="section section--rule" id="cli">
     <div class="frame stack-lg">
-      <nav aria-label="Breadcrumb"><a href="/shows">Drone shows</a> / Sky Canvas</nav>
-      <h1>Sky Canvas CLI Preview</h1>
+      <h2>Sky Canvas CLI Preview</h2>
       <p>Design a light show on your computer. Use the command line to make a sample, edit the colors and frames, and render an animated SVG you can open in your browser.</p>
-      <div><Button href={download} download={filename}>Download CLI preview</Button></div>
+      <div class="actions">
+        <Button href={download} download={filename}>Download CLI preview</Button>
+
+      </div>
       <p>Version {preview.version} · {Math.ceil(bytes.length / 1024)} KB · Requires Node.js 22.12 or later. No account or network connection needed after download.</p>
       <p><strong>Artwork preview only.</strong> This is not the desktop app. It does not connect to aircraft, plan flight paths, or produce flight files.</p>
-      {skyCanvasRelease.available && <p><a class="text-link" href="/download">Get the Sky Canvas desktop preview</a>.</p>}
     </div>
   </section>
   <section class="section section--rule" aria-labelledby="start">
@@ -44,6 +55,8 @@ const install = [
 </Base>
 
 <style>
+  .preview img { display: block; width: 100%; height: auto; border: 1px solid var(--hairline); border-radius: var(--radius-surface); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   pre { padding: 1rem; overflow: auto; background: #151725; border-radius: 8px; max-width: 100%; }
   .checksum { overflow-wrap: anywhere; margin-top: 0.75rem; }
 </style>

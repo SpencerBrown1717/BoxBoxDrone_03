@@ -64,6 +64,7 @@ export const tabs: NavTab[] = [
         links: [
           { title: 'Request Drako targets', href: contactHref('drako'), icon: 'target' },
           { title: 'Bring delivery to your town', href: contactHref('delivery'), icon: 'package' },
+          { title: 'Sky Canvas', href: '/sky-canvas', icon: 'sparkle' },
           { title: 'Plan a show', href: contactHref('shows'), icon: 'sparkle' },
         ],
       },
