@@ -192,7 +192,7 @@ test('pre-order galleries work and checkout waits for the terms checkbox', async
   }
 });
 
-test('BoxWing gallery and quiet prop listing link to the slide-in anchor design', async ({ page }) => {
+test('BoxWing gallery and quiet prop listing link to the stab-in anchor design', async ({ page }) => {
   await page.goto('/buy');
   const gallery = page.locator('#boombox [data-gallery]');
   const stage = gallery.locator('[data-stage]');
@@ -202,14 +202,14 @@ test('BoxWing gallery and quiet prop listing link to the slide-in anchor design'
   await expect(stage).toHaveAttribute('src', /boxwing-insert\.webp$/);
   await gallery.getByRole('button', { name: 'View: See the anchor locked' }).click();
   await expect(stage).toHaveAttribute('src', /boxwing-lock\.webp$/);
-  await expect(gallery.locator('[data-cap-el]')).toContainText('opposite wall');
+  await expect(gallery.locator('[data-cap-el]')).toContainText('near wall');
 
   const props = page.locator('#props');
   await expect(props.getByRole('img', { name: 'Black toroidal propeller with two looped blades' })).toBeVisible();
   await props.getByRole('link', { name: 'See how the BoxWing module anchors into Boombox' }).click();
   await expect(page).toHaveURL(/#boxwing-install$/);
   const install = page.locator('#boxwing-install');
-  await expect(install.getByRole('heading')).toHaveText('Slide in and lock the BoxWing');
+  await expect(install.getByRole('heading')).toHaveText('Stab in and lock the BoxWing');
   for (const image of await install.getByRole('img').all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
