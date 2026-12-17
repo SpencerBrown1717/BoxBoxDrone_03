@@ -178,7 +178,7 @@ test('pre-order galleries work and checkout waits for the terms checkbox', async
   await page.goto('/buy');
   const galleries = page.locator('[data-gallery]');
   const boxes = page.locator('[data-buybox]');
-  await expect(galleries).toHaveCount(3);
+  await expect(galleries).toHaveCount(2);
   await expect(boxes).toHaveCount(3);
   for (const gallery of await galleries.all()) {
     await gallery.locator('[data-next]').click();
@@ -189,6 +189,30 @@ test('pre-order galleries work and checkout waits for the terms checkbox', async
     await box.locator('[data-cta]').click();
     await expect(box.locator('[data-terms]')).toBeFocused();
     await expect(page).toHaveURL(/\/buy$/);
+  }
+});
+
+test('BoxWing gallery and quiet prop listing link to the slide-in anchor design', async ({ page }) => {
+  await page.goto('/buy');
+  const gallery = page.locator('#boombox [data-gallery]');
+  const stage = gallery.locator('[data-stage]');
+  await expect(stage).toHaveAttribute('src', /boombox-boxwing\.webp$/);
+
+  await gallery.getByRole('button', { name: 'View: Insert the BoxWing' }).click();
+  await expect(stage).toHaveAttribute('src', /boxwing-insert\.webp$/);
+  await gallery.getByRole('button', { name: 'View: See the anchor locked' }).click();
+  await expect(stage).toHaveAttribute('src', /boxwing-lock\.webp$/);
+  await expect(gallery.locator('[data-cap-el]')).toContainText('opposite wall');
+
+  const props = page.locator('#props');
+  await expect(props.getByRole('img', { name: 'Black toroidal propeller with two looped blades' })).toBeVisible();
+  await props.getByRole('link', { name: 'See how the BoxWing module anchors into Boombox' }).click();
+  await expect(page).toHaveURL(/#boxwing-install$/);
+  const install = page.locator('#boxwing-install');
+  await expect(install.getByRole('heading')).toHaveText('Slide in and lock the BoxWing');
+  for (const image of await install.getByRole('img').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   }
 });
 
