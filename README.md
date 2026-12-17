@@ -10,6 +10,8 @@ The website for BoxBox Drone (BBD): AI models for drones, on hardware that costs
 | Missions: last-mile delivery, Drako Drones (unarmed training targets), drone shows | `/missions`, `/delivery`, `/drako`, `/shows` |
 | Technology: the world action model, hardware near zero | `/technology`, `/models`, `/hardware` |
 | Why America, company, contact | `/why-america`, `/company`, `/contact` |
+| Boombox pre-order and parts (a static page in `public/buy/`) | `/buy` |
+| Sky Canvas desktop preview and CLI preview downloads | `/download`, `/sky-canvas` |
 | For AI assistants | `/llms.txt` |
 
 ## Run it
@@ -18,6 +20,7 @@ The website for BoxBox Drone (BBD): AI models for drones, on hardware that costs
 npm install
 npm run dev                 # http://localhost:4321
 npm run build && npm run preview
+npm run check               # type check; keep it at 0 errors
 npm test                    # Playwright tests on desktop and phone, using your installed Google Chrome
 ```
 
@@ -43,7 +46,9 @@ npm test                    # Playwright tests on desktop and phone, using your 
 
 ## How changes ship
 
-Vercel builds every push to `main` and serves it at www.boxboxdrone.com. Pull requests get a preview link to review first.
+Vercel builds every push to `main` and serves it at www.boxboxdrone.com. Pull requests get a preview link to review first. Ship through `main`: a deploy made another way, such as with the Vercel CLI, is replaced by the next push to `main`.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the type check, the Sky Canvas preview test, the build and the Playwright tests on every pull request and every push to `main`.
 
 ### Security headers
 
