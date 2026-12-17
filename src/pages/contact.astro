@@ -229,10 +229,10 @@ const co = copy.checkout;
 
 <script>
   // Checkout: the button opens Stripe's checkout once the pre-order terms box is ticked.
-  var cta = document.getElementById('co-cta');
-  var terms = document.getElementById('co-terms');
-  var termsWrap = document.getElementById('co-terms-wrap');
-  var termsHint = document.getElementById('co-terms-hint');
+  const cta = document.getElementById('co-cta');
+  const terms = document.getElementById('co-terms');
+  const termsWrap = document.getElementById('co-terms-wrap');
+  const termsHint = document.getElementById('co-terms-hint');
   if (cta && terms && termsWrap && termsHint) {
     cta.addEventListener('click', function (event) {
       if (terms.matches(':checked')) return;
@@ -253,17 +253,17 @@ const co = copy.checkout;
 <script>
   // The message form. With a Formspark form set in src/config/site.ts it posts there, and Formspark
   // emails the recipients set on that form. Without one, or if sending fails, it composes an email instead.
-  var cform = document.getElementById('contact-form');
+  const cform = document.getElementById('contact-form');
   var sent = document.getElementById('f-sent');
   var failed = document.getElementById('f-error');
   var send = document.getElementById('f-send');
   var mailApp = document.getElementById('f-mailapp');
 
-  function field(name) {
+  function field(name: string) {
     var el = cform ? cform.querySelector('[name="' + name + '"]') : null;
     if (!el) return '';
     if (el.getAttribute('type') === 'checkbox') return el.matches(':checked') ? 'on' : '';
-    return String(el.value || '').trim();
+    return String((el as HTMLInputElement).value || '').trim();
   }
 
   function picked() {
@@ -276,6 +276,7 @@ const co = copy.checkout;
   }
 
   function composeEmail() {
+    if (!cform) return;
     var chosen = picked();
     var lines = ['Topic: ' + chosen.title, 'Request type: ' + field('type'), 'Email: ' + field('email')];
     if (field('qty')) lines.push('Number of drones: ' + field('qty'));
@@ -286,7 +287,7 @@ const co = copy.checkout;
       'mailto:' + cform.getAttribute('data-email') + '?subject=' + encodeURIComponent(chosen.subject) + '&body=' + encodeURIComponent(lines.join('\n'));
   }
 
-  function busy(on) {
+  function busy(on: boolean) {
     if (!send) return;
     send.toggleAttribute('disabled', on);
     send.textContent = (on ? send.getAttribute('data-busy') : send.getAttribute('data-label')) || '';
@@ -301,7 +302,7 @@ const co = copy.checkout;
         return;
       }
       var chosen = picked();
-      var body = {
+      var body: Record<string, unknown> = {
         topic: chosen.title,
         requestType: field('type'),
         email: field('email'),
