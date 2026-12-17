@@ -1,25 +1,102 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { contact as copy } from '../content/pages';
 import { site } from '../config/site';
 
 const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+const endpoint = site.formspark ? `https://submit-form.com/${site.formspark}` : '';
+const co = copy.checkout;
 ---
 
 <Base title={copy.meta.title} description={copy.meta.description}>
-  <PageHero eyebrow={copy.hero.eyebrow} title={copy.hero.title} lead={copy.hero.lead}>
-    <p slot="actions" class="direct">
-      Or write to <a class="text-link" href={`mailto:${site.email}`}>{site.email}</a>
-    </p>
-  </PageHero>
+  <section class="checkout" aria-labelledby="checkout-title">
+    <div class="frame co-grid">
+      <div class="co-head">
+        <p class="co-eyebrow">{co.eyebrow}</p>
+        <h1 class="co-title" id="checkout-title">{co.title}</h1>
+      </div>
 
-  <section class="section section--rule form-section" aria-label="Send us a message">
-    <div class="frame form-grid">
-      <div class="form-main">
-        <h2 class="form-title">Send us a message.</h2>
-        <form id="contact-form" class="cform" data-email={site.email}>
+      <figure class="co-media">
+        <img src={co.image.src} width={co.image.width} height={co.image.height} alt={co.image.alt} fetchpriority="high" decoding="async" />
+        <figcaption>{co.image.note}</figcaption>
+      </figure>
+
+      <div class="co-panel">
+        <div class="co-card">
+          <div class="co-item">
+            <div class="co-item-copy">
+              <p class="co-item-name">{co.item.name}</p>
+              <p class="co-item-text">{co.item.text}</p>
+              <p class="co-badge">{co.item.badge}</p>
+            </div>
+            <p class="co-price">{co.item.price}<span>{co.item.priceNote}</span></p>
+          </div>
+
+          <dl class="co-lines">
+            {
+              co.lines.map((line) => (
+                <div>
+                  <dt>{line.label}</dt>
+                  <dd>{line.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+
+          <div class="co-terms" id="co-terms-wrap">
+            <input type="checkbox" id="co-terms" />
+            <label for="co-terms">
+              {co.terms.before} <a class="text-link" href="#terms">{co.terms.link}</a>
+            </label>
+          </div>
+          <p class="co-terms-hint" id="co-terms-hint" role="status" hidden>{co.termsHint}</p>
+
+          <a class="button button--primary co-cta" id="co-cta" data-cta="checkout" href={site.checkoutUrl}>{co.cta}</a>
+          <p class="co-note">{co.note}</p>
+          <p class="co-fine">{co.fine}</p>
+        </div>
+        <p class="co-help"><a class="text-link" href="#message">{co.help}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule terms-section" id="terms" aria-labelledby="terms-title">
+    <div class="frame">
+      <h2 class="block-title" id="terms-title">{copy.terms.title}</h2>
+      <ol class="terms-steps">
+        {
+          copy.terms.steps.map((step) => (
+            <li>
+              <b>{step.title}</b>
+              <span>{step.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="terms-note">
+        {copy.terms.note} <a class="text-link" href={copy.terms.more.href}>{copy.terms.more.label}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--rule form-section" id="message" aria-labelledby="message-title">
+    <div class="frame">
+      <div class="talk-head">
+        <p class="co-eyebrow">{copy.hero.eyebrow}</p>
+        <h2 class="talk-title" id="message-title">{copy.hero.title}</h2>
+        <p class="talk-lead">{copy.hero.lead}</p>
+        <p class="direct">Or write to <a class="text-link" href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-main">
+          <h3 class="form-title">{copy.form.title}</h3>
+          <div class="form-sent" id="f-sent" tabindex="-1" hidden>
+            <p class="form-sent-title">{copy.form.sent.title}</p>
+            <p>{copy.form.sent.text}</p>
+          </div>
+        <form id="contact-form" class="cform" data-email={site.email} data-endpoint={endpoint}>
           <div class="field">
             <label for="f-topic">What can we help with?</label>
             <select id="f-topic" name="topic">
@@ -73,44 +150,31 @@ const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURICom
             <p class="hint">Describe your goal and timeline. Leave out sensitive or confidential information.</p>
           </div>
 
-          <p class="privacy">BoxBox will use these details to respond by email. This inquiry creates no order, subscription or right to use data.</p>
+          <input class="hp" type="checkbox" name="_honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-          <button class="button button--primary" type="submit">Send message</button>
-          <p class="hint">Sending opens your email app, addressed to {site.email}, with the message filled in.</p>
+          <p class="privacy">{copy.form.privacy}{endpoint && <> {copy.form.processor}</>}</p>
+
+          <button class="button button--primary" id="f-send" type="submit" data-label={copy.form.send} data-busy={copy.form.sending}>{copy.form.send}</button>
+          <p class="hint">{endpoint ? copy.form.sendNote : copy.form.mailNote}</p>
+          <p class="form-error" id="f-error" role="alert" hidden>
+            {copy.form.failed} <a class="text-link" href={`mailto:${site.email}`}>{site.email}</a>.
+            <button class="mail-app" type="button" id="f-mailapp">{copy.form.mailApp}</button>
+          </p>
         </form>
+        </div>
+
+        <aside class="rail">
+          <div class="next">
+            <h3 class="next-title">What happens next</h3>
+            <ol class="next-steps">
+              <li><span>1.</span> You send the form.</li>
+              <li><span>2.</span> The team reads every message.</li>
+              <li><span>3.</span> We reply by email.</li>
+            </ol>
+            <p class="next-note">Based in {site.locality}, {site.region}. Every topic below also reaches the same inbox: <a class="text-link" href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          </div>
+        </aside>
       </div>
-
-      <aside class="rail">
-        <div class="pcard">
-          <p class="pcard-eyebrow">Boombox · VTOL drone</p>
-          <h3 class="pcard-title">Your first drone, flown by a world model.</h3>
-          <dl class="pcard-facts">
-            <div>
-              <dt>Price</dt>
-              <dd>$599, paid in full</dd>
-            </div>
-            <div>
-              <dt>Aim to ship</dt>
-              <dd>By Christmas 2027 for the first 100</dd>
-            </div>
-            <div>
-              <dt>If not delivered by Dec 25, 2027</dt>
-              <dd>Refund minus Stripe's card fee (about $18)</dd>
-            </div>
-          </dl>
-          <a class="button button--primary" href="/buy">Pre-order Boombox</a>
-        </div>
-
-        <div class="next">
-          <h3 class="next-title">What happens next</h3>
-          <ol class="next-steps">
-            <li><span>1.</span> You send the form.</li>
-            <li><span>2.</span> The team reads every message.</li>
-            <li><span>3.</span> We reply by email.</li>
-          </ol>
-          <p class="next-note">Based in {site.locality}, {site.region}. Every topic below also reaches the same inbox: <a class="text-link" href={`mailto:${site.email}`}>{site.email}</a>.</p>
-        </div>
-      </aside>
     </div>
   </section>
 
@@ -141,55 +205,136 @@ const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURICom
 
 <script>
   // Pages link here with ?topic=drako and so on: mark that topic and bring it into view.
-  const topic = new URLSearchParams(location.search).get('topic');
-  const row = topic ? document.querySelector<HTMLElement>(`[data-topic="${CSS.escape(topic)}"]`) : null;
+  // A pre-order question (?topic=preorder) goes to the message form below the checkout.
+  var topic = new URLSearchParams(location.search).get('topic');
+  var row = topic ? document.querySelector('[data-topic="' + CSS.escape(topic) + '"]') : null;
   if (row) {
     row.classList.add('is-picked');
-    const link = row.querySelector<HTMLAnchorElement>('a');
-    link?.classList.replace('button--secondary', 'button--primary');
+    var rowLink = row.querySelector('a');
+    if (rowLink) rowLink.classList.replace('button--secondary', 'button--primary');
     row.scrollIntoView({ block: 'center' });
+  } else if (topic === 'preorder') {
+    var formSection = document.getElementById('message');
+    if (formSection) formSection.scrollIntoView({ block: 'start' });
   }
   // Preselect the same topic in the form, when it is one of the form's options.
   var topicSelect = document.getElementById('f-topic');
   if (topic && topicSelect) {
-    for (var i = 0; i < topicSelect.options.length; i++) {
-      if (topicSelect.options[i].value === topic) topicSelect.value = topic;
+    var options = topicSelect.querySelectorAll('option');
+    for (var i = 0; i < options.length; i++) {
+      if (options[i].getAttribute('value') === topic) options[i].setAttribute('selected', '');
     }
   }
 </script>
 
 <script>
-  // The form composes an email to the site inbox: no backend, no data stored.
+  // Checkout: the button opens Stripe's checkout once the pre-order terms box is ticked.
+  var cta = document.getElementById('co-cta');
+  var terms = document.getElementById('co-terms');
+  var termsWrap = document.getElementById('co-terms-wrap');
+  var termsHint = document.getElementById('co-terms-hint');
+  if (cta && terms && termsWrap && termsHint) {
+    cta.addEventListener('click', function (event) {
+      if (terms.matches(':checked')) return;
+      event.preventDefault();
+      termsWrap.classList.remove('is-nudged');
+      void termsWrap.offsetWidth;
+      termsWrap.classList.add('is-nudged');
+      termsHint.hidden = false;
+      terms.focus();
+    });
+    terms.addEventListener('change', function () {
+      termsWrap.classList.remove('is-nudged');
+      termsHint.hidden = true;
+    });
+  }
+</script>
+
+<script>
+  // The message form. With a Formspark form set in src/config/site.ts it posts there, and Formspark
+  // emails the recipients set on that form. Without one, or if sending fails, it composes an email instead.
   var cform = document.getElementById('contact-form');
+  var sent = document.getElementById('f-sent');
+  var failed = document.getElementById('f-error');
+  var send = document.getElementById('f-send');
+  var mailApp = document.getElementById('f-mailapp');
+
+  function field(name) {
+    var el = cform ? cform.querySelector('[name="' + name + '"]') : null;
+    if (!el) return '';
+    if (el.getAttribute('type') === 'checkbox') return el.matches(':checked') ? 'on' : '';
+    return String(el.value || '').trim();
+  }
+
+  function picked() {
+    var sel = document.getElementById('f-topic');
+    var opt = sel ? sel.querySelector('option:checked') : null;
+    return {
+      title: opt ? String(opt.textContent || '').trim() : '',
+      subject: (opt && opt.getAttribute('data-subject')) || 'Contact',
+    };
+  }
+
+  function composeEmail() {
+    var chosen = picked();
+    var lines = ['Topic: ' + chosen.title, 'Request type: ' + field('type'), 'Email: ' + field('email')];
+    if (field('qty')) lines.push('Number of drones: ' + field('qty'));
+    if (field('org')) lines.push('Company or organization: ' + field('org'));
+    if (field('order')) lines.push('Order number: ' + field('order'));
+    if (field('message')) lines.push('', field('message'));
+    location.href =
+      'mailto:' + cform.getAttribute('data-email') + '?subject=' + encodeURIComponent(chosen.subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+  }
+
+  function busy(on) {
+    if (!send) return;
+    send.toggleAttribute('disabled', on);
+    send.textContent = (on ? send.getAttribute('data-busy') : send.getAttribute('data-label')) || '';
+  }
+
   if (cform) {
     cform.addEventListener('submit', function (event) {
       event.preventDefault();
-      var data = new FormData(cform);
-      var sel = document.getElementById('f-topic');
-      var opt = sel && sel.selectedOptions ? sel.selectedOptions[0] : null;
-      var subject = (opt && opt.getAttribute('data-subject')) || 'Contact';
-      var lines = [
-        'Topic: ' + (opt ? opt.textContent.trim() : ''),
-        'Request type: ' + (data.get('type') || ''),
-        'Email: ' + (data.get('email') || ''),
-      ];
-      var qty = data.get('qty');
-      if (qty) lines.push('Number of drones: ' + qty);
-      var org = data.get('org');
-      if (org) lines.push('Company or organization: ' + org);
-      var order = data.get('order');
-      if (order) lines.push('Order number: ' + order);
-      var message = data.get('message');
-      if (message) lines.push('', String(message));
-      location.href =
-        'mailto:' +
-        cform.getAttribute('data-email') +
-        '?subject=' +
-        encodeURIComponent(subject) +
-        '&body=' +
-        encodeURIComponent(lines.join('\n'));
+      var endpoint = cform.getAttribute('data-endpoint');
+      if (!endpoint) {
+        composeEmail();
+        return;
+      }
+      var chosen = picked();
+      var body = {
+        topic: chosen.title,
+        requestType: field('type'),
+        email: field('email'),
+        drones: field('qty'),
+        organization: field('org'),
+        orderNumber: field('order'),
+        message: field('message'),
+        page: 'boxboxdrone.com/contact',
+        _email: { subject: 'BoxBox website: ' + chosen.subject, from: 'BoxBox Drone website' },
+      };
+      if (field('_honeypot')) body._honeypot = 'on';
+      if (failed) failed.hidden = true;
+      busy(true);
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Formspark answered ' + response.status);
+          cform.hidden = true;
+          if (sent) {
+            sent.hidden = false;
+            sent.focus();
+          }
+        })
+        .catch(function () {
+          busy(false);
+          if (failed) failed.hidden = false;
+        });
     });
   }
+  if (mailApp && cform) mailApp.addEventListener('click', composeEmail);
 </script>
 
 <style>
@@ -198,10 +343,6 @@ const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURICom
     color: rgb(232 230 225 / 0.8);
   }
 
-  .form-section {
-    padding-top: 0;
-    border-top: 0;
-  }
 
   .form-grid {
     display: grid;
@@ -299,55 +440,6 @@ const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURICom
     gap: 28px;
   }
 
-  .pcard {
-    background: var(--night-raised);
-    border: 1px solid var(--hairline-strong);
-    border-radius: 16px;
-    padding: 24px;
-  }
-
-  .pcard-eyebrow {
-    margin: 0 0 10px;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-glacier);
-  }
-
-  .pcard-title {
-    margin: 0 0 18px;
-    font-weight: 500;
-    font-size: 1.375rem;
-    line-height: 1.25;
-    color: var(--color-ash);
-  }
-
-  .pcard-facts {
-    margin: 0 0 20px;
-    display: grid;
-    gap: 12px;
-  }
-
-  .pcard-facts div {
-    display: grid;
-    gap: 2px;
-    padding-top: 12px;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .pcard-facts dt {
-    font-size: 0.8125rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgb(232 230 225 / 0.55);
-  }
-
-  .pcard-facts dd {
-    margin: 0;
-    font-size: 1rem;
-    color: var(--color-ash);
-  }
 
   .next-title {
     margin: 0 0 14px;
@@ -451,5 +543,409 @@ const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURICom
 
   .topic:global(.is-picked) .topic-icon {
     border-color: var(--color-glacier);
+  }
+
+  /* Checkout: the first screen. The product, its price and one button to Stripe. */
+  .checkout {
+    padding-top: calc(var(--nav-h) + clamp(24px, 4vw, 56px));
+    padding-bottom: clamp(56px, 7vw, 96px);
+  }
+
+  .co-grid {
+    display: grid;
+    gap: 24px;
+    grid-template-areas: 'head' 'media' 'panel';
+  }
+
+  @media (min-width: 960px) {
+    .co-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: 'media head' 'media panel';
+      column-gap: 56px;
+      align-items: start;
+    }
+  }
+
+  .co-head {
+    grid-area: head;
+  }
+
+  .co-eyebrow {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-amber);
+  }
+
+  .co-title {
+    margin: 10px 0 0;
+    font-size: clamp(2.5rem, 1.7rem + 2.6vw, 4.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.012em;
+  }
+
+  .co-media {
+    grid-area: media;
+    margin: 0;
+  }
+
+  .co-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-surface);
+    border: 1px solid var(--hairline);
+  }
+
+  @media (min-width: 960px) {
+    .co-media img {
+      aspect-ratio: 3 / 2;
+    }
+  }
+
+  .co-media figcaption {
+    margin-top: 10px;
+    font-size: var(--t-micro);
+    color: rgb(232 230 225 / 0.6);
+  }
+
+  .co-panel {
+    grid-area: panel;
+  }
+
+  .co-card {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    background: var(--night-raised);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-surface);
+  }
+
+  @media (min-width: 768px) {
+    .co-card {
+      padding: 24px;
+    }
+  }
+
+  .co-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .co-item-name {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.1875rem;
+    color: var(--color-ash);
+  }
+
+  .co-item-text {
+    margin: 4px 0 0;
+    font-size: var(--t-micro);
+    line-height: 1.5;
+    color: rgb(232 230 225 / 0.7);
+  }
+
+  .co-badge {
+    display: inline-block;
+    margin: 10px 0 0;
+    padding: 4px 10px;
+    font-size: var(--t-micro);
+    color: var(--color-amber);
+    border: 1px solid rgb(var(--amber-rgb) / 0.45);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .co-price {
+    margin: 0;
+    display: grid;
+    justify-items: end;
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    line-height: 1;
+    color: var(--color-ash);
+  }
+
+  .co-price span {
+    margin-top: 6px;
+    font-family: var(--font-sans);
+    font-size: var(--t-micro);
+    color: rgb(232 230 225 / 0.6);
+    white-space: nowrap;
+  }
+
+  .co-lines {
+    margin: 0;
+    display: grid;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .co-lines div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 1rem;
+  }
+
+  .co-lines dt {
+    color: rgb(232 230 225 / 0.7);
+  }
+
+  .co-lines dd {
+    margin: 0;
+    text-align: right;
+    color: var(--color-ash);
+  }
+
+  .co-terms {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px;
+    margin-inline: -8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-button);
+    font-size: var(--t-micro);
+    color: rgb(232 230 225 / 0.85);
+  }
+
+  .co-terms input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--iris-violet);
+  }
+
+  .co-terms label {
+    cursor: pointer;
+  }
+
+  .co-terms.is-nudged {
+    border-color: var(--color-amber);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .motion-ok .co-terms.is-nudged {
+      animation: co-nudge 0.36s var(--ease-out);
+    }
+  }
+
+  @keyframes co-nudge {
+    25% {
+      transform: translateX(-4px);
+    }
+    75% {
+      transform: translateX(4px);
+    }
+  }
+
+  .co-terms-hint {
+    margin: -8px 0 0;
+    font-size: var(--t-micro);
+    color: var(--color-amber);
+  }
+
+  .co-cta {
+    width: 100%;
+  }
+
+  .co-note,
+  .co-fine {
+    margin: 0;
+    font-size: var(--t-micro);
+    line-height: 1.5;
+    color: rgb(232 230 225 / 0.65);
+  }
+
+  .co-note {
+    margin-top: -4px;
+  }
+
+  .co-help {
+    margin: 16px 0 0;
+    font-size: 1rem;
+  }
+
+  /* Pre-order terms: the steps the terms box agrees to */
+  .terms-section,
+  .form-section {
+    scroll-margin-top: var(--nav-h);
+  }
+
+  .block-title,
+  .talk-title {
+    margin: 0;
+    font-weight: 500;
+    font-size: var(--t-title);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--color-ash);
+  }
+
+  .terms-steps {
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .terms-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .terms-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .terms-steps li {
+    display: grid;
+    gap: 8px;
+    padding: 20px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-surface);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: rgb(232 230 225 / 0.8);
+  }
+
+  .terms-steps b {
+    font-weight: 600;
+    color: var(--color-ash);
+  }
+
+  .terms-note {
+    margin: 20px 0 0;
+    max-width: 70ch;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: rgb(232 230 225 / 0.7);
+  }
+
+  /* Talk to us: the message form */
+  .talk-head {
+    margin-bottom: 48px;
+  }
+
+  .talk-title {
+    margin-top: 12px;
+    font-size: var(--t-display);
+  }
+
+  .talk-lead {
+    margin: 20px 0 0;
+    max-width: 40ch;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    color: rgb(232 230 225 / 0.8);
+  }
+
+  .direct {
+    margin: 16px 0 0;
+  }
+
+  .hp {
+    display: none;
+  }
+
+  .form-sent {
+    padding: 24px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-surface);
+    background: var(--night-raised);
+    font-size: 1rem;
+    color: rgb(232 230 225 / 0.85);
+  }
+
+  .form-sent-title {
+    margin: 0 0 6px;
+    font-weight: 600;
+    font-size: 1.1875rem;
+    color: var(--color-ash);
+  }
+
+  .form-sent p {
+    margin: 0;
+  }
+
+  .form-error {
+    margin: 0;
+    font-size: var(--t-micro);
+    line-height: 1.5;
+    color: var(--color-amber);
+  }
+
+  .mail-app {
+    margin-left: 4px;
+    padding: 0;
+    font: inherit;
+    color: var(--amethyst-hot);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  .cform button[disabled] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  /* Phones: the picture, the price and the button all fit on the first screen. */
+  @media (max-width: 767px) {
+    .checkout {
+      padding-top: calc(var(--nav-h) + 16px);
+    }
+
+    .co-grid {
+      gap: 16px;
+    }
+
+    .co-media img {
+      aspect-ratio: 16 / 9;
+    }
+
+    .co-media figcaption {
+      margin-top: 6px;
+    }
+
+    .co-card {
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .co-item-text {
+      display: none;
+    }
+
+    .co-badge {
+      margin-top: 6px;
+      padding: 2px 8px;
+    }
+
+    .co-price span {
+      max-width: 10ch;
+      text-align: right;
+      white-space: normal;
+    }
+
+    .co-lines div {
+      padding: 8px 0;
+    }
   }
 </style>

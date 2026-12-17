@@ -25,7 +25,7 @@ npm test                    # Playwright tests on desktop and phone, using your 
 
 - Home page copy lives in `src/content/home.ts`, and the menus in `src/content/nav.ts`.
 - Topic pages live in `src/content/topics/`, one object per page: the copy, the chart data, the stage the field has reached, and the IDs of its sources. Sources are in `src/content/topics/sources.ts`; stats, charts, points and milestones cite them by ID, and each page numbers them in the order they appear. Add a page by adding an object and listing it in `src/content/topics/index.ts`; the route, menus, hub cards, sitemap and `llms.txt` pick it up.
-- Company and contact copy lives in `src/content/pages.ts`. Contact topics open an email to `hello@boxboxdrone.com` with the subject filled in, and other pages link to a topic with `/contact?topic=drako` and so on.
+- Company and contact copy lives in `src/content/pages.ts`. `/contact` opens with the Boombox checkout (the same Stripe link as `/buy`, `checkoutUrl` in `src/config/site.ts`), then the message form. The form posts to the Formspark form set as `formspark` in `src/config/site.ts`; Formspark emails the recipients set on that form. With no form set, or if sending fails, it opens an email to `hello@boxboxdrone.com` instead. Other pages link to a topic with `/contact?topic=drako` and so on.
 - Site-wide settings (title, description, email, URL) live in `src/config/site.ts`.
 - Every claim about BBD's own products, plans and status is marked `// sign-off` in the content files. Confirm them before changing the marker.
 

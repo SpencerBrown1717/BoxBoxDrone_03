@@ -10,7 +10,7 @@ const pages = [
   { path: hubs.technology.href, h1: hubs.technology.title },
   ...topics.map((topic) => ({ path: `/${topic.slug}`, h1: topic.hero.title })),
   { path: '/company', h1: 'AI models for drones, built in Palo Alto.' },
-  { path: '/contact', h1: 'Talk to us.' },
+  { path: '/contact', h1: contact.checkout.title },
   { path: '/download', h1: 'Paint the sky.' },
 ];
 
@@ -306,6 +306,45 @@ test('the contact page opens an email for each topic and marks the one asked for
   await expect(page.locator('[data-topic="drako"]')).toHaveClass(/is-picked/);
   await expect(page.locator('[data-topic="drako"] a')).toHaveClass(/button--primary/);
   await expect(page.locator('.button--primary[href^="mailto:"]')).toHaveCount(1);
+});
+
+test('the contact page opens with the Boombox checkout, gated by the terms box', async ({ page }) => {
+  const stripe: string[] = [];
+  await page.route('https://buy.stripe.com/**', (route) => {
+    stripe.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto('/contact');
+  const cta = page.locator('#co-cta');
+  await expect(cta).toBeInViewport();
+  await expect(cta).toHaveAttribute('href', site.checkoutUrl);
+  await cta.click();
+  await expect(page.locator('#co-terms')).toBeFocused();
+  await expect(page.locator('#co-terms-hint')).toBeVisible();
+  await expect(page).toHaveURL(/\/contact$/);
+  expect(stripe).toEqual([]);
+  await page.locator('#co-terms').check();
+  await cta.click();
+  await expect.poll(() => stripe.length).toBe(1);
+});
+
+test('the message form posts to Formspark and confirms on the page', async ({ page }) => {
+  const posts: Record<string, unknown>[] = [];
+  await page.route('https://submit-form.com/**', async (route) => {
+    posts.push(JSON.parse(route.request().postData() ?? '{}'));
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  });
+  await page.goto('/contact?topic=preorder');
+  await expect(page.locator('#message')).toBeInViewport();
+  // The page posts to the form set in src/config/site.ts; a stand-in ID keeps the test independent of it.
+  await page.locator('#contact-form').evaluate((form) => form.setAttribute('data-endpoint', 'https://submit-form.com/test-form'));
+  await page.fill('#f-email', 'buyer@example.com');
+  await page.fill('#f-msg', 'A question about my pre-order');
+  await page.locator('#f-send').click();
+  await expect(page.locator('#f-sent')).toBeVisible();
+  await expect(page.locator('#contact-form')).toBeHidden();
+  expect(posts).toHaveLength(1);
+  expect(posts[0]).toMatchObject({ topic: 'Boombox pre-order', email: 'buyer@example.com', message: 'A question about my pre-order' });
 });
 
 test('search and share metadata are in place', async ({ page }) => {

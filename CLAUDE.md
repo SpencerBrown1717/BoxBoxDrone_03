@@ -34,6 +34,7 @@ Marketing site for BoxBox Drone (BBD): AI models for drones, on hardware that co
 - No third-party scripts, styles, fonts or frames. Everything loads from this site; the Content-Security-Policy in `vercel.json` blocks anything else.
 - No new inline scripts, `on*=` handlers or `javascript:` links. Put scripts in a `<script>` that Astro bundles. If an `is:inline` script must change, run `npm run build && node scripts/csp-hashes.mjs` and paste its `script-src` into `vercel.json`; `npm test` fails until they match.
 - Redirects in `vercel.json` stay on this site.
+- The one outside address a page may call is Formspark (`https://submit-form.com`, listed in `connect-src`): the /contact form posts there when `formspark` is set in `src/config/site.ts`. Who gets the emails is set on the form in Formspark, never in this repo.
 - Check a live deployment with `scripts/check-security-headers.sh https://www.boxboxdrone.com`.
 
 ## Copy rules

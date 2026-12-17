@@ -19,6 +19,16 @@ export const site = {
    */
   email: 'hello@boxboxdrone.com',
   contactUrl: '/contact',
+
+  /** Boombox pre-order checkout on Stripe: the same link as Reserve now on /buy. */
+  checkoutUrl: 'https://buy.stripe.com/28E4gz3Bw4106QCeon3oA0j',
+
+  /**
+   * The Formspark form that delivers /contact messages: the ID at the end of its
+   * https://submit-form.com/ action URL. Recipients are set in Formspark, not here.
+   * Empty means the form opens the visitor's email app instead.
+   */
+  formspark: '',
 } as const;
 
 /** A contact link for one topic, for example `contactHref('drako')`. */
