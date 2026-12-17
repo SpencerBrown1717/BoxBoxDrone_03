@@ -28,6 +28,8 @@ jobs:
       - run: npm ci
       - name: Type check
         run: npm run check
+      - name: Checkout contract
+        run: node --test tests/checkout.test.mjs
       - name: Sky Canvas preview package
         run: npm run test:skycanvas
       # Builds, serves dist/ with the Vercel headers and runs the Playwright tests on desktop and

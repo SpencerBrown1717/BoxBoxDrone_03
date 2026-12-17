@@ -1,0 +1,221 @@
+---
+import '@fontsource-variable/geist/index.css';
+import '../styles/shop.css';
+import Icon from '../components/Icon.astro';
+import { site, contactHref } from '../config/site';
+import { bundles, products, imageUrl, views, kit, price, subtotal } from '../content/shop';
+
+// Publish only a capability flag. Account credentials stay in the server runtime.
+const hostedOnly = process.env.VERCEL === '1' && !process.env.BOXBOX_STRIPE_KEY;
+const gallery = Object.entries(views);
+const links = [['Missions', '/missions'], ['Technology', '/technology'], ['Sky Canvas', '/sky-canvas'], ['Company', '/company'], ['Contact', '/contact']];
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': products.map(p => ({
+    '@type': 'Product', name: p.name, description: p.description, brand: { '@type': 'Brand', name: site.name },
+    image: site.url + imageUrl(p.id),
+    offers: { '@type': 'Offer', price: p.price.toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/PreOrder', url: site.url + '/buy#' + (p.id === 'drone' ? 'boombox' : p.id) },
+  })),
+};
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Boombox V3 drone, parts and bundles | BoxBox Drone</title>
+  <meta name="description" content="Pre-order Boombox V3 for $599 with four BoxWing modules and toroidal propellers. Build a bundle or order spare parts and a 5 km BoxWire canister separately." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href={site.url + '/buy'} />
+  <meta property="og:image" content={site.url + imageUrl('drone')} />
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="/"><img src="/logo/bbd-mark-white.svg" width="28" height="28" alt="" />BoxBox Drone</a>
+    <nav class="links" aria-label="Primary">{links.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
+    <details class="menu">
+      <summary>Menu <Icon name="chevron" size={16}/></summary>
+      <nav aria-label="Primary">{links.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
+    </details>
+    <a class="order-link" href="#buy-boombox" aria-label="Review order">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7ZM8 9V6a4 4 0 0 1 8 0v3" /></svg>
+      <span>Order</span><b data-count>1</b>
+    </a>
+  </div>
+</header>
+<main class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><Icon name="chevron" size={14}/><a href="/missions">Drones</a><Icon name="chevron" size={14}/><span aria-current="page">Boombox V3</span>
+  </nav>
+  <p class="notice" id="return-note" role="status" hidden></p>
+  <noscript><p class="notice">Enable JavaScript to build a bundle, or <a href="/contact">visit the pre-order page</a> for ordering help.</p></noscript>
+  <section class="product" id="boombox" aria-labelledby="title">
+    <div class="intro">
+      <p class="status"><i></i>Available for pre-order</p>
+      <h1 id="title">Boombox V3</h1>
+      <p>VTOL drone with four snap-in BoxWings, toroidal props and a replaceable cardboard body.</p>
+    </div>
+    <div class="gallery" data-gallery>
+      <div class="stage">
+        <button type="button" class="enlarge" data-zoom aria-label="Enlarge product image">
+          <img data-stage src={imageUrl('drone')} alt={views.drone[1]} width="1656" height="1380" fetchpriority="high" />
+          <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6M10 6.5v7M6.5 10h7"/></svg>
+        </button>
+        <div class="gallery-nav">
+          <button data-prev aria-label="Previous image"><Icon name="chevron" /></button>
+          <span data-index>1 / {gallery.length}</span>
+          <button data-next aria-label="Next image"><Icon name="chevron" /></button>
+        </div>
+      </div>
+      <div class="thumbs" aria-label="Product views">
+        {gallery.map(([key, [file, alt, caption]], index) => (
+          <button type="button" data-view={key} data-alt={alt} data-caption={caption} aria-label={caption} aria-pressed={index === 0}>
+            <img src={'/buy/images/' + file} alt="" />
+          </button>
+        ))}
+      </div>
+      <p class="caption"><span aria-live="polite" data-caption-text>{views.drone[2]}</span> · Concept render</p>
+    </div>
+
+    <div class="options" id="options">
+      <div class="line"><h2>Build your order</h2><a href="#bundles">View bundles</a></div>
+      <p class="small">Add extras or choose parts on their own.</p>
+      <div class="choices">
+        {products.map(p => (
+          <label class="choice">
+            <input type="checkbox" data-item={p.id} checked={p.id === 'drone'} />
+            <img src={imageUrl(p.id)} alt="" />
+            <span><strong>{p.name}</strong><small>{p.description}</small></span>
+            <b>{price(p.price)}</b>
+          </label>
+        ))}
+      </div>
+      <div class="line fine"><a href="#accessories">Compare parts</a><a href="#product-information">What's included</a></div>
+    </div>
+
+    <aside id="buy-boombox" data-buybox aria-label="Your order">
+      <form id="order" data-hosted={hostedOnly ? "true" : undefined}>
+        <h2>Your order</h2>
+        <div id="lines">
+          {products.map(p => (
+            <div class="order-line" data-line={p.id} hidden={p.id !== 'drone'}>
+              <label for={'qty-' + p.id}>{p.name}</label>
+              <select id={'qty-' + p.id} data-qty={p.id} aria-label={'Quantity of ' + p.name}>
+                <option value="0">Remove</option>
+                {[1,2,3].map(n => <option value={n} selected={n===1}>{n}</option>)}
+              </select>
+              <span data-amount>{price(p.price)}</span>
+            </div>
+          ))}
+          <p id="empty" class="small" hidden>Choose a drone or a part to get started.</p>
+        </div>
+        <div class="line subtotal" aria-live="polite">Subtotal <strong data-total>$599</strong></div>
+        <p class="small">USD · Sales tax calculated at checkout</p>
+        <div class="shipping">
+          <Icon name="package" size={22}/>
+          <div><strong data-shipping>Free U.S. delivery</strong><p data-ship-date>We aim to ship the first 100 drones by Christmas 2027.</p></div>
+        </div>
+        <p class="fine" id="refund">If undelivered by Dec 25, 2027, we refund your payment less Stripe’s card fee.</p>
+        <label class="terms"><input type="checkbox" data-terms required /><span>I agree to the <a href="#what-happens">pre-order terms</a>.</span></label>
+        <p class="fine" id="hosted-note" hidden>Choose these quantities and add-ons again on Stripe. We’ll keep your list open here.</p>
+        <p class="error" id="error" role="alert" hidden></p>
+        <button type="submit" data-cta class="cta" disabled>Pre-order now</button>
+        <p class="secure"><Icon name="shield" size={18} /> Secure checkout with Stripe</p>
+        <p class="fine" id="merchant">Billed by Katmai Computing</p>
+      </form>
+      <a class="question" href={contactHref('preorder')}>Questions about your order?</a>
+    </aside>
+  </section>
+  <section id="bundles" class="block">
+    <div class="line section-head"><h2>Bundle options</h2><a href={contactHref("preorder")}>Request a fleet quote</a></div>
+    <div class="three">
+      {bundles.map(bundle => (
+        <button data-bundle={bundle.id} class="bundle" type="button" aria-pressed="false">
+          <span class="group">{bundle.items.map((id, index) => <>{index > 0 && <span aria-hidden="true">+</span>}<img src={imageUrl(id)} alt="" loading="lazy" /></>)}</span>
+          <span class="line"><strong>{bundle.name}</strong><b>{price(subtotal(kit(bundle.items)))}</b></span>
+          <span class="small">{bundle.description}</span>
+          <span class="bundle-action">Select bundle</span>
+        </button>
+      ))}
+    </div>
+    <p class="fine">Each bundle starts with one Boombox V3. Selecting a bundle replaces your current selection. You can adjust quantities before checkout.</p>
+  </section>
+  <section id="product-information" class="block split">
+    <div>
+      <h2>What's in the box</h2>
+      <dl>
+        <div><dt>Airframe</dt><dd>Cardboard box body and a spare flat-pack box</dd></div>
+        <div><dt>Propulsion</dt><dd>Four BoxWing modules with 127 mm toroidal propellers, two clockwise and two counterclockwise</dd></div>
+        <div><dt>Spares</dt><dd>One spare set of propellers</dd></div>
+        <div><dt>Flight system</dt><dd>Battery, power bus and onboard Argus flight software</dd></div>
+        <div><dt>Delivery kit</dt><dd>Insulated liner and a package drop tether</dd></div>
+        <div><dt>Software</dt><dd><a href="/sky-canvas">Sky Canvas</a> for Mac with the flag show simulation</dd></div>
+      </dl>
+      <p class="fine">Pre-orders fund the first flying hardware. Boombox has yet to fly, and we haven’t measured the noise levels of these propellers.</p>
+    </div>
+    <div id="boxwing-install">
+      <h2>How BoxWing locks in</h2>
+      <div class="assembly">
+        <figure><img src="/buy/images/boxwing-push.webp" loading="lazy" width="1440" height="960" alt="Two opposing BoxWing anchors lined up with slots in the box walls" />
+        <figcaption><strong>1. Align the anchors</strong>Slide a BoxWing into each of the two slots across from one another.</figcaption></figure>
+        <figure><img src="/buy/images/boxwing-seat.webp" loading="lazy" width="1440" height="960" alt="BoxWing anchor tabs catch inside each wall and the two anchor tips interlock across the box" />
+        <figcaption><strong>2. Lock the pair</strong>The tabs hook behind each wall and the two ends fit together to form a brace.</figcaption></figure>
+      </div>
+      <p class="fine">Concept illustrations. All four modules use the same hook anchor so you can move them to a spare box.</p>
+    </div>
+  </section>
+  <section id="accessories" class="block">
+    <h2>Parts and accessories</h2>
+    <div class="three">
+      {products.slice(1).map(p => (
+        <article id={p.id}>
+          <img src={p.id === 'props' ? imageUrl('prop') : p.id === 'module' ? '/buy/images/boxwing-hook-detail.webp' : imageUrl('wire')} loading="lazy" alt={views[p.id === 'props' ? 'prop' : p.id === 'module' ? 'module' : 'wire'][1]} />
+          <div class="line"><h3>{p.name}</h3><b>{price(p.price)}</b></div>
+          {p.id === 'props' && <p>Four 127 mm closed-loop propellers with a 5 mm bore and spacer kit. The design follows <a href="https://www.ll.mit.edu/partner-us/available-technologies/toroidal-propeller-0">MIT Lincoln Laboratory’s toroidal concept</a>. Boombox already includes toroidal props.</p>}
+          {p.id === 'module' && <p>A complete replacement for any of the four positions. Each module combines a hook anchor, wing, tilting motor pod, camera and toroidal propeller.</p>}
+          {p.id === 'spool' && <p>One 5 km canister sits lengthwise under the box, closed base forward. Fiber pays out through the rear-facing neck and trails behind the aircraft. The sky module and ground station are excluded.</p>}
+          <button type="button" class="secondary" data-add={p.id}>Add to order</button>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section id="what-happens" class="block split">
+    <div>
+      <h2>Pre-order terms</h2>
+      <p><strong>Payment.</strong> You pay in full on Stripe, including applicable sales tax. Check the items and quantities before you pay and save your receipt.</p>
+      <p><strong>Shipping.</strong> We ship to U.S. addresses in payment order. We aim to ship the first 100 drones by Christmas 2027. Later orders follow the first batch. The canister ships directly from the factory.</p>
+      <p><strong>Refunds.</strong> If we can’t deliver by December 25, 2027, we refund what you paid less Stripe’s card fee. For a single item that fee is about $18 for a drone, $2.59 for a propeller set or $8 for a canister.</p>
+      <p><strong>Propeller design.</strong> Delivery of the toroidal design depends on an MIT license or a counsel-approved alternative. If neither is secured, the same refund policy applies to the propeller set.</p>
+      <a href="#buy-boombox">Return to your order</a>
+    </div>
+    <div id="fleets">
+      <h2>Ordering questions</h2>
+      <details><summary>Can I buy parts without a drone?</summary><p>Yes. Uncheck Boombox V3 and choose the parts you need. {hostedOnly && <>A spare BoxWing is available as an add-on at Stripe. <a href={contactHref('preorder')}>Contact us</a> to order just the module.</>}</p></details>
+      <details><summary>Has the drone flown?</summary><p>Boombox has yet to fly. These are concept renders. Shows have been simulated in Sky Canvas, and the BoxWire canister has yet to be flight-tested on Boombox.</p></details>
+      <details><summary>Is BoxWire a complete control system?</summary><p>No. This is a 5 km G.657.A2 fiber canister only. Control and video also require a sky module and ground station. The included package drop tether is separate.</p></details>
+      <details><summary>How do I order a fleet?</summary><p>You can order up to three of each item at checkout. Ten drones with show design support cost $5,990. A 25-drone range or delivery fleet with scenario design support costs $14,975.</p><a href={contactHref('preorder')}>Request a fleet or show quote</a></details>
+      <p><a href={contactHref('preorder')}>Ask BoxBox Drone a question</a></p>
+    </div>
+  </section>
+  <footer><span>BoxBox Drone · Palo Alto, California</span><a href="/contact">Contact</a><a href="#boombox">Back to top</a></footer>
+</main>
+<a class="mobile-order" hidden href="#buy-boombox"><span>Review order</span><strong data-mobile-price>$599</strong></a>
+<dialog id="zoom" aria-label="Enlarged product image">
+  <button class="close" aria-label="Close image">×</button>
+  <div class="zoom-area"><img src={imageUrl('drone')} alt={views.drone[1]} /></div>
+  <div class="zoom-controls"><button aria-label="Previous image" data-prev><Icon name="chevron"/></button><span aria-live="polite"></span><button aria-label="Next image" data-next><Icon name="chevron"/></button></div>
+</dialog>
+<dialog id="handoff" aria-labelledby="handoff-title">
+  <button class="close" type="button" aria-label="Close checkout instructions">×</button>
+  <h2 id="handoff-title">Finish your order on Stripe</h2>
+  <p>Stripe opens with <strong id="primary-item"></strong> only. Set the quantities and add any extras to match this order before you pay.</p>
+  <ul id="instructions"></ul>
+  <div class="line"><strong>Expected subtotal</strong><b data-expected></b></div>
+  <p class="small">Use “Add to your order” for extras and “Qty” for quantities. Check the subtotal before tax.</p>
+  <a data-payment-link class="cta" target="_blank" rel="noopener">Open Stripe in a new tab</a>
+</dialog>
+<script src="../scripts/shop.ts"></script>
+</body>
+</html>

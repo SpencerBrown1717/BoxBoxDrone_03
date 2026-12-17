@@ -10,7 +10,7 @@ The website for BoxBox Drone (BBD): AI models for drones, on hardware that costs
 | Missions: last-mile delivery, Drako Drones (unarmed training targets), drone shows | `/missions`, `/delivery`, `/drako`, `/shows` |
 | Technology: the world action model, hardware near zero | `/technology`, `/models`, `/hardware` |
 | Why America, company, contact | `/why-america`, `/company`, `/contact` |
-| Boombox pre-order and parts (a static page in `public/buy/`) | `/buy` |
+| Boombox pre-order, bundles and parts ([checkout setup](docs/checkout.md)) | `/buy` |
 | Sky Canvas desktop preview and CLI preview downloads | `/download`, `/sky-canvas` |
 | For AI assistants | `/llms.txt` |
 

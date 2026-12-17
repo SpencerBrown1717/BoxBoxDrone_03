@@ -16,7 +16,7 @@ Marketing site for BoxBox Drone (BBD): AI models for drones, on hardware that co
 - Page copy: `src/content/home.ts` (home), `src/content/topics/missions.ts` (delivery, Drako, shows), `src/content/topics/technology.ts` (world action model, hardware), `src/content/topics/america.ts` (why America), `src/content/pages.ts` (company, contact), `src/content/nav.ts` (menus). Change words there, not in components.
 - Stats, charts, points and milestones on topic pages cite sources from `src/content/topics/sources.ts`, by ID. Add the source before the number.
 - Site settings (URL, title, email, contact link): `src/config/site.ts`.
-- `/buy` is a static page in `public/buy/` (`index.html`, `preorder.css`, `preorder.js`, `images/`). Astro copies it as is, so its copy lives in `index.html` and its script stays in `preorder.js` (the Content-Security-Policy blocks inline scripts).
+- `/buy` is built from `src/pages/buy.astro`. Catalog and bundles live in `src/content/shop.ts`, styles in `src/styles/shop.css`, controls in `src/scripts/shop.ts` and concept renders in `public/buy/images/`. See `docs/checkout.md` for the server-side Stripe integration.
 - Design tokens: `src/styles/tokens.css`. Use the tokens; do not add new colors inline.
 - The home sky (`src/scripts/sky.ts`): one canvas of drones that plays each scene (swarm, delivery, weather, Drako, shows, fleet). Topic pages reuse it as a band (`SkyBand.astro`). The planner demo is `src/scripts/planner.ts`. Drawn scenes for topic pages are SVG built in `src/lib/scenes.ts`.
 

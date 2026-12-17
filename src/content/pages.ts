@@ -72,10 +72,10 @@ export const contact = {
     eyebrow: 'Checkout',
     title: 'Pre-order Boombox.',
     image: {
-      src: '/buy/images/boombox-boxwing.webp',
-      width: 1320,
-      height: 880,
-      alt: 'Cardboard Boombox with four BoxWing modules fitted directly into its side slots',
+      src: '/buy/images/boombox-toroidal.webp',
+      width: 1656,
+      height: 1380,
+      alt: 'Boombox with four hook-mounted BoxWing modules and toroidal propellers',
       note: 'Concept render. Boombox has yet to fly.',
     },
     item: {

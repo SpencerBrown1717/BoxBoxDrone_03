@@ -173,46 +173,156 @@ test('the header and mobile drawer lead to pre-orders', async ({ page, isMobile 
   await expect(page.locator('#boombox')).toBeVisible();
 });
 
-test('pre-order galleries work and checkout waits for the terms checkbox', async ({ page }) => {
-  await page.route('https://buy.stripe.com/**', (route) => route.abort());
-  await page.goto('/buy');
-  const galleries = page.locator('[data-gallery]');
-  const boxes = page.locator('[data-buybox]');
-  await expect(galleries).toHaveCount(2);
-  await expect(boxes).toHaveCount(3);
-  for (const gallery of await galleries.all()) {
+test.describe('Boombox pre-order', () => {
+  test.beforeEach(async ({ context }) => {
+    // Never create a real session or load a payment page, even for a pop-up.
+    await context.route('**/api/checkout', (route) => route.fulfill({ status: 503, json: { code: 'unconfigured' } }));
+    await context.route('https://*.stripe.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'Mock checkout' }));
+  });
+
+  test('the toroidal gallery, zoom and hook assembly images load', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/buy');
+    const gallery = page.locator('#boombox [data-gallery]');
+    const stage = gallery.locator('[data-stage]');
+    async function expectStage(name: string) {
+      await expect(stage).toHaveAttribute('src', `/buy/images/${name}.webp`);
+      await expect.poll(() => stage.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    }
+    await expectStage('boombox-toroidal');
     await gallery.locator('[data-next]').click();
-    await expect(gallery.locator('.galthumbs button').nth(1)).toHaveClass(/sel/);
-  }
-  for (const box of await boxes.all()) {
-    await expect(box.locator('[data-terms]')).not.toBeChecked();
-    await box.locator('[data-cta]').click();
-    await expect(box.locator('[data-terms]')).toBeFocused();
-    await expect(page).toHaveURL(/\/buy$/);
-  }
-});
+    await expectStage('boombox-plan');
+    await gallery.locator('[data-zoom]').click();
+    await expect(page.locator('#zoom')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#zoom')).toBeHidden();
+    await gallery.locator('[data-prev]').click();
+    await expectStage('boombox-toroidal');
+    for (const name of ['boxwing-push', 'boxwing-seat']) {
+      const image = page.locator(`#boxwing-install img[src="/buy/images/${name}.webp"]`);
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
 
-test('BoxWing gallery and quiet prop listing link to the slide-in anchor design', async ({ page }) => {
-  await page.goto('/buy');
-  const gallery = page.locator('#boombox [data-gallery]');
-  const stage = gallery.locator('[data-stage]');
-  await expect(stage).toHaveAttribute('src', /boombox-boxwing\.webp$/);
+  test('accessories and quantities update the subtotal and clear consent', async ({ page }) => {
+    await page.goto('/buy');
+    const total = page.locator('[data-total]');
+    const terms = page.locator('[data-terms]');
+    await expect(page.locator('[data-item]:checked')).toHaveCount(1);
+    await expect(page.locator('[data-item="drone"]')).toBeChecked();
+    await expect(total).toHaveText('$599');
+    await terms.check();
+    await page.locator('[data-item="props"]').check();
+    await expect(terms).not.toBeChecked();
+    await expect(total).toHaveText('$678');
+    await expect(page.locator('#boombox [data-stage]')).toHaveAttribute('src', '/buy/images/boxwing-toroidal-set.webp');
+    await page.locator('[data-item="spool"]').check();
+    await expect(total).toHaveText('$927');
+    await terms.check();
+    const qty = page.locator('[data-qty="drone"]');
+    await expect(qty.locator('option:not([value="0"])')).toHaveCount(3);
+    await qty.selectOption('3');
+    await expect(total).toHaveText('$2,125');
+    await expect(terms).not.toBeChecked();
+    await page.locator('[data-item="spool"]').uncheck();
+    await expect(total).toHaveText('$1,876');
+  });
 
-  await gallery.getByRole('button', { name: 'View: Insert the BoxWing' }).click();
-  await expect(stage).toHaveAttribute('src', /boxwing-insert\.webp$/);
-  await gallery.getByRole('button', { name: 'View: See the anchor locked' }).click();
-  await expect(stage).toHaveAttribute('src', /boxwing-lock\.webp$/);
-  await expect(gallery.locator('[data-cap-el]')).toContainText('opposite wall');
+  test('the full bundle sends exactly the agreed order to hosted checkout', async ({ page }) => {
+    const url = 'https://checkout.stripe.com/c/pay/test';
+    const requests: unknown[] = [];
+    await page.route('**/api/checkout', (route) => {
+      const request = route.request();
+      requests.push({ method: request.method(), body: request.postDataJSON() });
+      return route.fulfill({ json: { url } });
+    });
+    await page.goto('/buy');
+    await page.locator('[data-qty="drone"]').selectOption('2');
+    await page.locator('[data-bundle="full"]').click();
+    await expect(page.locator('[data-item]:checked')).toHaveCount(4);
+    await expect(page.locator('[data-total]')).toHaveText('$1,076');
+    const terms = page.locator('[data-terms]');
+    const checkout = page.locator('[data-cta]');
+    await expect(terms).not.toBeChecked();
+    await checkout.click();
+    await expect(terms).toBeFocused();
+    expect(requests).toEqual([]);
+    await terms.check();
+    await checkout.click();
+    await expect(page).toHaveURL(url);
+    expect(requests).toEqual([{
+      method: 'POST',
+      body: { items: { drone: 1, props: 1, spool: 1, module: 1 }, terms: true },
+    }]);
+  });
 
-  const props = page.locator('#props');
-  await expect(props.getByRole('img', { name: 'Black toroidal propeller with two looped blades' })).toBeVisible();
-  await props.getByRole('link', { name: 'See how the BoxWing module anchors into Boombox' }).click();
-  await expect(page).toHaveURL(/#boxwing-install$/);
-  const install = page.locator('#boxwing-install');
-  await expect(install.getByRole('heading')).toHaveText('Slide in and lock the BoxWing');
-  for (const image of await install.getByRole('img').all()) {
-    await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  test('a bundle requires a handoff before opening a base payment link', async ({ page }) => {
+    await page.goto('/buy');
+    await page.locator('[data-bundle="full"]').click();
+    await page.locator('[data-terms]').check();
+    await page.locator('[data-cta]').click();
+    const handoff = page.locator('#handoff');
+    await expect(handoff).toBeVisible();
+    await expect(handoff.locator('[data-payment-link]')).toHaveAttribute('href', site.checkoutUrl);
+  });
+
+  test('parts only, empty state and saved order on return from checkout', async ({ page }) => {
+    await page.goto('/buy');
+    await page.locator('[data-item="drone"]').uncheck();
+    await expect(page.locator('[data-cta]')).toBeDisabled();
+    await expect(page.locator('[data-total]')).toHaveText('$0');
+    await page.locator('[data-item="module"]').check();
+    await page.locator('[data-terms]').check();
+    await page.locator('[data-cta]').click();
+    await expect(page.locator('#error a')).toHaveAttribute('href', '/contact?topic=preorder');
+    await page.locator('[data-item="props"]').check();
+    await page.locator('[data-qty="props"]').selectOption('2');
+    await page.goto('/buy?checkout=cancelled');
+    await expect(page.locator('[data-total]')).toHaveText('$307');
+    await expect(page.locator('[data-terms]')).not.toBeChecked();
+    await expect(page.locator('[data-qty="props"]')).toHaveValue('2');
+    await page.locator('[data-qty="module"]').selectOption('0');
+    await expect(page.locator('[data-total]')).toHaveText('$158');
+  });
+
+  test('hosted checkout shows extras and does not ask for payment for an unsupported part alone', async ({ page }) => {
+    await page.route('**/buy', async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace('id="order"', 'id="order" data-hosted="true"') });
+    });
+    await page.goto('/buy');
+    await page.locator('[data-bundle="fiber"]').click();
+    await expect(page.locator('#hosted-note')).toBeVisible();
+    await page.locator('[data-terms]').check();
+    await page.locator('[data-cta]').click();
+    await expect(page.locator('#instructions')).toContainText('Fiber-Optic Tether Spool');
+    await expect(page.locator('[data-expected]')).toHaveText('$848');
+    await page.keyboard.press('Escape');
+    await page.locator('[data-item="drone"]').uncheck();
+    await page.locator('[data-item="spool"]').uncheck();
+    await page.locator('[data-item="module"]').check();
+    await expect(page.locator('[data-terms]')).toBeHidden();
+    await expect(page.locator('[data-cta]')).toHaveText('Request this module');
+  });
+
+  for (const [item, url] of Object.entries({
+    drone: site.checkoutUrl,
+    props: 'https://buy.stripe.com/eVqcN54FAeFEgrcbcb3oA0n',
+    spool: 'https://buy.stripe.com/dRmbJ11to7dc3Eqgwv3oA0m',
+  })) {
+    test(`a single ${item} falls back to its own payment link`, async ({ page }) => {
+      await page.goto('/buy');
+      if (item !== 'drone') {
+        await page.locator(`[data-item="${item}"]`).check();
+        await page.locator('[data-item="drone"]').uncheck();
+      }
+      await page.locator('[data-terms]').check();
+      await page.locator('[data-cta]').click();
+      await expect(page).toHaveURL(url);
+    });
   }
 });
 
