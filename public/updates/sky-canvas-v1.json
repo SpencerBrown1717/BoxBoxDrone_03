@@ -1,33 +1,33 @@
 {
   "schema": 1,
   "channel": "stable",
-  "version": "0.4.0",
-  "publishedAt": "2026-12-17T20:37:17Z",
-  "expiresAt": "2027-03-15T20:40:17Z",
+  "version": "0.4.1",
+  "publishedAt": "2026-12-17T21:03:34Z",
+  "expiresAt": "2027-03-15T21:03:34Z",
   "artifacts": [
     {
       "platform": "darwin",
       "arch": "arm64",
-      "fileName": "Sky-Canvas-0.4.0-darwin-arm64.zip",
-      "url": "https://github.com/SpencerBrown1717/BoxBoxDrone_03/releases/download/sky-canvas-v0.4.0/Sky-Canvas-0.4.0-darwin-arm64.zip",
-      "size": 145159461,
-      "sha256": "da86dda737947c93d146be990ba4e515240df086e477a862dd0c4006c91703ec"
+      "fileName": "Sky-Canvas-0.4.1-darwin-arm64.zip",
+      "url": "https://github.com/SpencerBrown1717/BoxBoxDrone_03/releases/download/sky-canvas-v0.4.1/Sky-Canvas-0.4.1-darwin-arm64.zip",
+      "size": 145178792,
+      "sha256": "6859d057239d8cf62bf57e21646159037dd95f5066be5004b609b0ac2ddea522"
     },
     {
       "platform": "darwin",
       "arch": "x64",
-      "fileName": "Sky-Canvas-0.4.0-darwin-x64.zip",
-      "url": "https://github.com/SpencerBrown1717/BoxBoxDrone_03/releases/download/sky-canvas-v0.4.0/Sky-Canvas-0.4.0-darwin-x64.zip",
-      "size": 152594431,
-      "sha256": "a3541e595d7e155da87e6452864b1443f9207436dd37523f3c6b0ba1414fb381"
+      "fileName": "Sky-Canvas-0.4.1-darwin-x64.zip",
+      "url": "https://github.com/SpencerBrown1717/BoxBoxDrone_03/releases/download/sky-canvas-v0.4.1/Sky-Canvas-0.4.1-darwin-x64.zip",
+      "size": 152613752,
+      "sha256": "dbd8f0be9db63c520db98254cad43ecd44da0b91d262fc033a2037ddf5c06e58"
     },
     {
       "platform": "win32",
       "arch": "x64",
-      "fileName": "Sky-Canvas-0.4.0-win32-x64.exe",
-      "url": "https://github.com/SpencerBrown1717/BoxBoxDrone_03/releases/download/sky-canvas-v0.4.0/Sky-Canvas-0.4.0-win32-x64.exe",
-      "size": 137065670,
-      "sha256": "3339c4a19ed05671781af76390943d78540cecd2f9329b38a30849f4538ba9e7"
+      "fileName": "Sky-Canvas-0.4.1-win32-x64.exe",
+      "url": "https://github.com/SpencerBrown1717/BoxBoxDrone_03/releases/download/sky-canvas-v0.4.1/Sky-Canvas-0.4.1-win32-x64.exe",
+      "size": 137082102,
+      "sha256": "735193ccee628ef9831f279f07cad26d0dea91dc1453a7cf1239a9b5fe8f65cd"
     }
   ],
   "trust": "checksum"

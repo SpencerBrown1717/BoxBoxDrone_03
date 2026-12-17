@@ -12,7 +12,7 @@ const assetURL = `https://github.com/SpencerBrown1717/BoxBoxDrone_03/releases/do
 const targets = [
   { platform: 'mac', arch: 'arm64', label: 'Apple Silicon', description: 'For Macs with an Apple chip.' },
   { platform: 'mac', arch: 'x64', label: 'Intel', description: 'For Intel Macs. Launch verification is pending.' },
-  { platform: 'windows', arch: 'x64', label: 'Windows x64', description: 'For PCs with Intel or AMD processors. Launch verification is pending.' },
+  { platform: 'windows', arch: 'x64', label: 'Windows x64', description: 'For PCs with Intel or AMD processors.' },
 ] as const;
 
 const downloads = targets.map((target) => {
