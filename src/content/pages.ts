@@ -53,129 +53,60 @@ export const company = {
   },
 };
 
-export interface ContactTopic {
-  id: string;
-  icon: IconName;
-  title: string;
-  text: string;
-  subject: string;
-}
+const contactCards = [
+  { id: 'general', icon: 'message', title: 'General inquiry', text: 'Projects, partnerships, press or careers.' },
+  { id: 'fleet', icon: 'swarm', title: 'Fleet quote', text: 'Pricing for a team, range or drone show.' },
+  { id: 'preorder', icon: 'drone', title: 'Boombox pre-order', text: 'Questions about the drone, parts or delivery.' },
+  { id: 'order', icon: 'package', title: 'Existing order', text: 'Help with an order you’ve already placed.' },
+] satisfies { id: string; icon: IconName; title: string; text: string }[];
 
-// sign-off: the checkout and terms reuse the claims already on /buy and on the Stripe checkout
+// sign-off
 export const contact = {
   meta: {
-    title: 'Pre-order Boombox | BoxBox Drone',
-    description:
-      'Check out a Boombox pre-order for $599 with free delivery to U.S. addresses, or talk to BoxBox Drone about Drako targets, drone delivery, drone shows, our model, hardware, investment, press or careers.',
-  },
-  checkout: {
-    eyebrow: 'Checkout',
-    title: 'Pre-order Boombox.',
-    image: {
-      src: '/buy/images/boombox-toroidal.webp',
-      width: 1656,
-      height: 1380,
-      alt: 'Boombox with four hook-mounted BoxWing modules and toroidal propellers',
-      note: 'Concept render. Boombox has yet to fly.',
-    },
-    item: {
-      name: 'Boombox V3',
-      text: 'A cardboard VTOL drone with four BoxWing modules, designed for Argus flight control and the Sky Canvas desktop app.',
-      badge: 'First batch: 100 drones',
-      price: '$599',
-      priceNote: 'per drone, paid in full',
-    },
-    lines: [
-      { label: 'Delivery', value: 'Free to U.S. addresses' },
-      { label: 'Aims to ship', value: 'By Christmas 2027' },
-      { label: 'Quantity', value: 'Up to 3 per checkout' },
-    ],
-    terms: { before: 'I agree to the', link: 'pre-order terms' },
-    termsHint: 'Tick the box to agree to the pre-order terms, then check out.',
-    cta: 'Check out',
-    note: 'Choose a quantity and add accessories in Stripe. Stripe shows any sales tax before you pay.',
-    fine: "Secure checkout on Stripe. Refunds: everything back except Stripe's card fee (about $18) if not delivered by Dec 25, 2027.",
-    help: 'Questions or a fleet quote? Send us a message',
-  },
-  terms: {
-    title: 'Pre-order terms',
-    steps: [
-      { title: '1. Check out on Stripe', text: "Check out takes you to Stripe's secure checkout. You pay per item, plus sales tax where it applies." },
-      { title: '2. Keep your order number', text: 'Your thank-you page shows your order number. Keep it for any questions about your order.' },
-      {
-        title: '3. We build batch 1',
-        text: 'We build the first 100 drones and ship paid pre-orders in the order we receive them. We contact each customer with updates.',
-      },
-      {
-        title: '4. The refund promise holds',
-        text: "If we can't deliver by December 25, 2027, we refund everything you paid except Stripe's card fee, which Stripe keeps.",
-      },
-    ],
-    note: 'Orders after the first 100 join the next batch and ship after the first batch. Every order keeps the December 25, 2027 refund promise.',
-    more: { label: 'Accessory details and terms', href: '/buy#accessories' },
+    title: 'Contact BoxBox Drone',
+    description: 'Ask BoxBox Drone about Boombox, request a fleet quote, get help with an order or discuss a project with our team.',
   },
   hero: {
     eyebrow: 'Contact',
     title: 'Talk to us.',
-    lead: 'Pick what you want to talk about and send us a note. A person reads every message.',
+    lead: 'Choose a topic and tell us how we can help. We’ll reply by email.',
+    buy: 'Ready to pre-order?',
+    link: 'Configure Boombox',
   },
+  cards: contactCards,
+  topics: [
+    ...contactCards,
+    { id: 'drako', title: 'Drako targets' },
+    { id: 'delivery', title: 'Drone delivery' },
+    { id: 'shows', title: 'Drone shows' },
+    { id: 'models', title: 'Fly our model' },
+    { id: 'hardware', title: 'Hardware and supply' },
+    { id: 'america', title: 'Investors and agencies' },
+    { id: 'partners', title: 'Partnerships' },
+    { id: 'press', title: 'Press' },
+    { id: 'careers', title: 'Careers' },
+  ],
   form: {
     title: 'Send us a message.',
+    topic: 'What can we help with?',
+    quantity: 'Number of drones',
+    email: 'Email',
+    organization: 'Organization',
+    order: 'Order number',
+    orderHint: 'If you don’t have your order number, use the email you ordered with.',
+    message: 'Message',
+    hint: 'Please leave out payment details and confidential information.',
+    privacy: 'Formspark delivers your message to BoxBox Drone. We use your details to answer your inquiry.',
     send: 'Send message',
-    sending: 'Sending',
-    sendNote: 'Your message goes straight to the BoxBox team.',
-    mailNote: 'Sending opens your email app, addressed to the BoxBox inbox, with the message filled in.',
-    privacy: 'BoxBox will use these details to respond by email. This inquiry creates no order, subscription or right to use data.',
-    processor: 'Messages are delivered by Formspark.',
-    sent: { title: 'Message sent.', text: 'Thank you. A person reads every message, and we reply by email.' },
-    failed: 'Your message did not send. Try again, or write to',
-    mailApp: 'Open it in your email app',
+    sending: 'Sending…',
+    sent: { title: 'Message sent.', text: 'Thanks for reaching out. We’ll reply to the email you provided.' },
+    another: 'Send another message',
+    failed: 'We couldn’t confirm your message was sent. Try again or',
+    mailApp: 'open it in your email app',
+    noScript: 'Enable JavaScript to send a message here, or email',
   },
-  topics: [
-    {
-      id: 'drako',
-      icon: 'target',
-      title: 'Drako targets',
-      text: 'Training units, ranges and counter-drone test teams.',
-      subject: 'Drako targets',
-    },
-    {
-      id: 'delivery',
-      icon: 'package',
-      title: 'Drone delivery',
-      text: 'Restaurants, stores and cities that want delivery by air.',
-      subject: 'Drone delivery',
-    },
-    { id: 'shows', icon: 'sparkle', title: 'Drone shows', text: 'Cities, teams, brands and events.', subject: 'A drone show' },
-    {
-      id: 'models',
-      icon: 'brain',
-      title: 'Fly our model',
-      text: 'Airframe makers, operators and research labs.',
-      subject: 'The BBD model',
-    },
-    {
-      id: 'hardware',
-      icon: 'chip',
-      title: 'Hardware and supply',
-      text: 'Airframe makers, suppliers and fleet operators.',
-      subject: 'Hardware',
-    },
-    {
-      id: 'america',
-      icon: 'flag',
-      title: 'Investors and agencies',
-      text: 'Investors, partners and public agencies.',
-      subject: 'Investing and partnering',
-    },
-    { id: 'press', icon: 'press', title: 'Press', text: 'Stories, interviews and images.', subject: 'Press' },
-    {
-      id: 'careers',
-      icon: 'partners',
-      title: 'Careers',
-      text: 'Engineers and operators who want to build America’s drone software.',
-      subject: 'Careers',
-    },
-  ] satisfies ContactTopic[],
-  action: 'Email us',
+  next: {
+    title: 'What happens next',
+    steps: ['You send your message.', 'Our team reviews it.', 'We reply by email.'],
+  },
 };

@@ -50,7 +50,7 @@ const structuredData = {
     <a href="/">Home</a><Icon name="chevron" size={14}/><a href="/missions">Drones</a><Icon name="chevron" size={14}/><span aria-current="page">Boombox V3</span>
   </nav>
   <p class="notice" id="return-note" role="status" hidden></p>
-  <noscript><p class="notice">Enable JavaScript to build a bundle, or <a href="/contact">visit the pre-order page</a> for ordering help.</p></noscript>
+  <noscript><p class="notice">Enable JavaScript to build a bundle, or <a href={contactHref('preorder')}>contact us</a> for ordering help.</p></noscript>
   <section class="product" id="boombox" aria-labelledby="title">
     <div class="intro">
       <p class="status"><i></i>Available for pre-order</p>
@@ -125,11 +125,11 @@ const structuredData = {
         <p class="secure"><Icon name="shield" size={18} /> Secure checkout with Stripe</p>
         <p class="fine" id="merchant">Billed by Katmai Computing</p>
       </form>
-      <a class="question" href={contactHref('preorder')}>Questions about your order?</a>
+      <a class="question" href={contactHref('preorder')}>Questions before you pre-order?</a>
     </aside>
   </section>
   <section id="bundles" class="block">
-    <div class="line section-head"><h2>Bundle options</h2><a href={contactHref("preorder")}>Request a fleet quote</a></div>
+    <div class="line section-head"><h2>Bundle options</h2><a href={contactHref('fleet')}>Request a fleet quote</a></div>
     <div class="three">
       {bundles.map(bundle => (
         <button data-bundle={bundle.id} class="bundle" type="button" aria-pressed="false">
@@ -195,7 +195,7 @@ const structuredData = {
       <details><summary>Can I buy parts without a drone?</summary><p>Yes. Uncheck Boombox V3 and choose the parts you need. {hostedOnly && <>A spare BoxWing is available as an add-on at Stripe. <a href={contactHref('preorder')}>Contact us</a> to order just the module.</>}</p></details>
       <details><summary>Has the drone flown?</summary><p>Boombox has yet to fly. These are concept renders. Shows have been simulated in Sky Canvas, and the BoxWire canister has yet to be flight-tested on Boombox.</p></details>
       <details><summary>Is BoxWire a complete control system?</summary><p>No. This is a 5 km G.657.A2 fiber canister only. Control and video also require a sky module and ground station. The included package drop tether is separate.</p></details>
-      <details><summary>How do I order a fleet?</summary><p>You can order up to three of each item at checkout. Ten drones with show design support cost $5,990. A 25-drone range or delivery fleet with scenario design support costs $14,975.</p><a href={contactHref('preorder')}>Request a fleet or show quote</a></details>
+      <details><summary>How do I order a fleet?</summary><p>You can order up to three of each item at checkout. Ten drones with show design support cost $5,990. A 25-drone range or delivery fleet with scenario design support costs $14,975.</p><a href={contactHref('fleet')}>Request a fleet or show quote</a></details>
       <p><a href={contactHref('preorder')}>Ask BoxBox Drone a question</a></p>
     </div>
   </section>

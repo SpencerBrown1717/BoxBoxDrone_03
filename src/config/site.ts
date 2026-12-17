@@ -26,9 +26,8 @@ export const site = {
   /**
    * The Formspark form that delivers /contact messages: the ID at the end of its
    * https://submit-form.com/ action URL. Recipients are set in Formspark, not here.
-   * Empty means the form opens the visitor's email app instead.
    */
-  formspark: '',
+  formspark: 'nh6tjMBnU',
 } as const;
 
 /** A contact link for one topic, for example `contactHref('drako')`. */

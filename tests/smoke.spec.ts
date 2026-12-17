@@ -10,7 +10,7 @@ const pages = [
   { path: hubs.technology.href, h1: hubs.technology.title },
   ...topics.map((topic) => ({ path: `/${topic.slug}`, h1: topic.hero.title })),
   { path: '/company', h1: 'AI models for drones, built in Palo Alto.' },
-  { path: '/contact', h1: contact.checkout.title },
+  { path: '/contact', h1: contact.hero.title },
   { path: '/download', h1: 'Sky Canvas' },
   { path: '/sky-canvas', h1: 'Sky Canvas' },
 ];
@@ -404,58 +404,110 @@ test('a menu panel previews on hover', async ({ page, isMobile }) => {
   await expect(nav.getByRole('link', { name: 'All technology' })).toBeHidden();
 });
 
-test('the contact page opens an email for each topic and marks the one asked for', async ({ page }) => {
-  await page.goto('/contact?topic=drako');
-  const emailLinks = page.locator('#main').getByRole('link', { name: site.email });
-  await expect(emailLinks).toHaveCount(2);
-  for (const link of await emailLinks.all()) await expect(link).toHaveAttribute('href', `mailto:${site.email}`);
-  const links = page.locator('[data-topic] a');
-  expect(await links.count()).toBe(contact.topics.length);
-  for (const href of await links.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''))) {
-    expect(href).toMatch(new RegExp(`^mailto:${site.email.replace('.', '\\.')}\\?subject=.+`));
-  }
-  await expect(page.locator('[data-topic="drako"]')).toHaveClass(/is-picked/);
-  await expect(page.locator('[data-topic="drako"] a')).toHaveClass(/button--primary/);
-  await expect(page.locator('.button--primary[href^="mailto:"]')).toHaveCount(1);
-});
-
-test('the contact page opens with the Boombox checkout, gated by the terms box', async ({ page }) => {
-  const stripe: string[] = [];
-  await page.route('https://buy.stripe.com/**', (route) => {
-    stripe.push(route.request().url());
-    return route.abort();
-  });
+test('contact opens with a message form and supports existing topic links', async ({ page }) => {
+  const errors = collectErrors(page);
   await page.goto('/contact');
-  const cta = page.locator('#co-cta');
-  await expect(cta).toBeInViewport();
-  await expect(cta).toHaveAttribute('href', site.checkoutUrl);
-  await cta.click();
-  await expect(page.locator('#co-terms')).toBeFocused();
-  await expect(page.locator('#co-terms-hint')).toBeVisible();
-  await expect(page).toHaveURL(/\/contact$/);
-  expect(stripe).toEqual([]);
-  await page.locator('#co-terms').check();
-  await cta.click();
-  await expect.poll(() => stripe.length).toBe(1);
+  await expect(page.locator('h1')).toBeInViewport();
+  await expect(page.locator('#contact-form')).toBeVisible();
+  await expect(page.locator('a[href^="https://buy.stripe.com/"], [data-cta="checkout"]')).toHaveCount(0);
+  const topic = page.locator('#f-topic');
+  const initial = await topic.inputValue();
+  await page.goto('/contact?topic=unknown');
+  await expect(topic).toHaveValue(initial);
+  await page.goto('/contact?topic=drako');
+  await expect(topic).toHaveValue('drako');
+  await expect(page.locator('#f-order')).toBeHidden();
+  await expect(page.locator('#f-qty')).toBeHidden();
+  expect(errors).toEqual([]);
 });
 
-test('the message form posts to Formspark and confirms on the page', async ({ page }) => {
+test('buy links and contact shortcuts select the right fields', async ({ page }) => {
+  await page.goto('/buy');
+  await expect(page.locator('a[href="/contact?topic=preorder"]:visible').first()).toBeVisible();
+  const quote = page.getByRole('link', { name: 'Request a fleet quote' });
+  await expect(quote).toHaveAttribute('href', '/contact?topic=fleet');
+  await quote.click();
+  const topic = page.locator('#f-topic');
+  const active = page.locator('[data-topic][aria-pressed="true"]');
+  await expect(topic).toHaveValue('fleet');
+  await expect(topic).toBeInViewport();
+  await expect(active).toHaveAttribute('data-topic', 'fleet');
+  await expect(page.locator('#f-qty')).toBeVisible();
+  await expect(page.locator('#f-order')).toBeHidden();
+
+  await page.locator('[data-topic="order"]').click();
+  await expect(topic).toHaveValue('order');
+  await expect(page.locator('#f-qty')).toBeHidden();
+  await expect(page.locator('#f-order')).toBeVisible();
+  await topic.selectOption('general');
+  await expect(active).toHaveAttribute('data-topic', 'general');
+  await expect(page.locator('#f-order')).toBeHidden();
+  await expect(page.locator('#f-org')).toBeVisible();
+});
+
+test('a fleet inquiry sends only the relevant details and clears them after success', async ({ page }) => {
   const posts: Record<string, unknown>[] = [];
-  await page.route('https://submit-form.com/**', async (route) => {
-    posts.push(JSON.parse(route.request().postData() ?? '{}'));
-    await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  await page.route('https://submit-form.com/**', (route) => {
+    if (route.request().method() === 'POST') posts.push(route.request().postDataJSON());
+    return route.fulfill({ status: 200, json: {} });
+  });
+  await page.goto('/contact?topic=fleet');
+  await page.fill('#f-qty', '12');
+  await page.fill('#f-org', 'Example Studio');
+  await page.fill('#f-email', 'buyer@example.com');
+  await page.fill('#f-msg', '   ');
+  await page.locator('#f-send').click();
+  await expect(page.locator('#f-msg')).toBeFocused();
+  expect(posts).toHaveLength(0);
+  await page.fill('#f-msg', 'Could you quote a fleet for a show?');
+  await page.locator('#f-send').click();
+  await expect(page.locator('#f-sent')).toBeFocused();
+  expect(posts).toHaveLength(1);
+  expect(posts[0]).toMatchObject({ topic: 'Fleet quote', drones: '12', organization: 'Example Studio' });
+  expect(posts[0]).not.toHaveProperty('orderNumber');
+  await page.locator('#f-another').click();
+  await expect(page.locator('#f-email')).toBeFocused();
+  for (const field of ['#f-msg', '#f-email', '#f-org', '#f-qty']) await expect(page.locator(field)).toHaveValue('');
+});
+
+test('contact preserves a failed Formspark submission and confirms a successful retry', async ({ page }) => {
+  const posts: Record<string, unknown>[] = [];
+  await page.route('https://submit-form.com/**', (route) => {
+    if (route.request().method() === 'POST') posts.push(route.request().postDataJSON());
+    return route.fulfill({ status: posts.length === 1 ? 503 : 200, json: {} });
   });
   await page.goto('/contact?topic=preorder');
-  await expect(page.locator('#message')).toBeInViewport();
-  // The page posts to the form set in src/config/site.ts; a stand-in ID keeps the test independent of it.
-  await page.locator('#contact-form').evaluate((form) => form.setAttribute('data-endpoint', 'https://submit-form.com/test-form'));
+  await expect(page.locator('[data-topic="preorder"]')).toHaveAttribute('aria-pressed', 'true');
+  const form = page.locator('#contact-form');
+  await expect(form).toHaveAttribute('data-endpoint', `https://submit-form.com/${site.formspark}`);
+  await page.fill('#f-msg', 'Can I change my shipping address?');
+  await page.locator('#f-send').click();
+  await expect(page.locator('#f-email')).toBeFocused();
+  expect(posts).toHaveLength(0);
   await page.fill('#f-email', 'buyer@example.com');
-  await page.fill('#f-msg', 'A question about my pre-order');
+  await page.locator('#f-topic').selectOption('fleet');
+  await page.fill('#f-qty', '25');
+  await page.locator('#f-topic').selectOption('order');
+  await page.fill('#f-order', 'BB-42');
+  await page.locator('#f-send').click();
+  await expect(page.locator('#f-error')).toBeVisible();
+  await expect(page.locator('#f-sent')).toBeHidden();
+  await expect(page.locator('#f-msg')).toHaveValue('Can I change my shipping address?');
+  await expect(page.locator('#f-send')).toBeEnabled();
+  expect(posts).toHaveLength(1);
   await page.locator('#f-send').click();
   await expect(page.locator('#f-sent')).toBeVisible();
-  await expect(page.locator('#contact-form')).toBeHidden();
-  expect(posts).toHaveLength(1);
-  expect(posts[0]).toMatchObject({ topic: 'Boombox pre-order', email: 'buyer@example.com', message: 'A question about my pre-order' });
+  await expect(form).toBeHidden();
+  expect(posts).toHaveLength(2);
+  expect(posts[1]).toEqual(posts[0]);
+  expect(posts[1]).toMatchObject({
+    topic: contact.topics.find((t) => t.id === 'order')!.title,
+    email: 'buyer@example.com',
+    message: 'Can I change my shipping address?',
+    orderNumber: 'BB-42',
+    _email: { subject: expect.stringContaining('BoxBox') },
+  });
+  expect(posts[1]).not.toHaveProperty('drones');
 });
 
 test('search and share metadata are in place', async ({ page }) => {
