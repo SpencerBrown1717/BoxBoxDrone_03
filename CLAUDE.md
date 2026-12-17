@@ -44,8 +44,9 @@ Marketing site for BoxBox Drone (BBD): AI models for drones, on hardware that co
 Owner instruction, 2026-12-17. A product shot of the canister alone may stand it on a table. Any picture or sentence that puts the canister on an aircraft follows this.
 
 - One spool. It lies along the flight axis, under the belly or on top of the box. It does not stand upright on the aircraft.
-- The open end, the end the fibre leaves, points backward, opposite the way the drone flies. The closed end points forward.
-- Fibre peels out of that rear opening and lies behind the aircraft. It does not lead the drone, leave the front, or pay out from a reel on the ground.
+- The fibre leaves the tapered top neck. The base is closed. It does not leave a port at the base. A product shot of the canister alone may stand it on a table, and the fibre still leaves the top neck.
+- On an aircraft, that top neck is the open end. It points backward, opposite the way the drone flies. The closed base points forward.
+- Fibre peels out of that rear neck and lies behind the aircraft. It does not lead the drone, leave the front, or pay out from a reel on the ground.
 - The spool is used up as the drone flies away from fibre already on the ground. It is not reeled back in.
 
 Physics: the opening has to face the fibre. If it faces forward, up, or sideways, the line snags, pulls the drone, and can wrap a propeller.
